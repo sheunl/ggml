@@ -1,0 +1,2692 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ggml — Tensor Library Documentation</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/c.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/cpp.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/mermaid/10.6.1/mermaid.min.js"></script>
+  <style>
+    :root {
+      --bg: #0d1117;
+      --bg2: #161b22;
+      --bg3: #21262d;
+      --border: #30363d;
+      --text: #e6edf3;
+      --text-muted: #8b949e;
+      --accent: #58a6ff;
+      --accent2: #3fb950;
+      --accent3: #d2a8ff;
+      --accent4: #ffa657;
+      --accent5: #ff7b72;
+      --sidebar-w: 280px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      min-height: 100vh;
+      font-size: 15px;
+      line-height: 1.7;
+    }
+
+    /* ── Sidebar ─────────────────────────────────── */
+    #sidebar {
+      width: var(--sidebar-w);
+      min-width: var(--sidebar-w);
+      background: var(--bg2);
+      border-right: 1px solid var(--border);
+      height: 100vh;
+      position: sticky;
+      top: 0;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+    }
+    #sidebar-header {
+      padding: 20px 20px 12px;
+      border-bottom: 1px solid var(--border);
+    }
+    #sidebar-header h1 {
+      font-size: 1.4rem;
+      font-weight: 700;
+      color: var(--accent);
+      letter-spacing: -.5px;
+    }
+    #sidebar-header p { font-size: .75rem; color: var(--text-muted); margin-top: 4px; }
+    #sidebar-search {
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+    }
+    #sidebar-search input {
+      width: 100%;
+      background: var(--bg3);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      color: var(--text);
+      padding: 7px 12px;
+      font-size: .85rem;
+      outline: none;
+    }
+    #sidebar-search input:focus { border-color: var(--accent); }
+    #sidebar nav { padding: 8px 0 20px; flex: 1; }
+    .nav-section { margin-bottom: 4px; }
+    .nav-section-title {
+      font-size: .68rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .08em;
+      color: var(--text-muted);
+      padding: 8px 20px 4px;
+    }
+    .nav-link {
+      display: block;
+      padding: 5px 20px 5px 28px;
+      color: var(--text-muted);
+      text-decoration: none;
+      font-size: .84rem;
+      border-left: 2px solid transparent;
+      transition: all .15s;
+    }
+    .nav-link:hover { color: var(--text); background: var(--bg3); }
+    .nav-link.active { color: var(--accent); border-left-color: var(--accent); background: rgba(88,166,255,.08); }
+    .nav-link.top {
+      padding-left: 20px;
+      font-size: .86rem;
+      font-weight: 500;
+      color: var(--text);
+    }
+
+    /* ── Main content ────────────────────────────── */
+    #main {
+      flex: 1;
+      min-width: 0;
+      padding: 40px 56px 80px;
+      max-width: 960px;
+    }
+
+    /* ── Typography ──────────────────────────────── */
+    h1 { font-size: 2.2rem; font-weight: 800; letter-spacing: -.5px; margin-bottom: 16px; color: var(--text); }
+    h2 {
+      font-size: 1.55rem; font-weight: 700; margin-top: 56px; margin-bottom: 16px;
+      padding-bottom: 10px; border-bottom: 1px solid var(--border); color: var(--text);
+    }
+    h3 { font-size: 1.15rem; font-weight: 600; margin-top: 32px; margin-bottom: 10px; color: var(--accent3); }
+    h4 { font-size: 1rem; font-weight: 600; margin-top: 24px; margin-bottom: 8px; color: var(--accent4); }
+    p { margin-bottom: 14px; color: #c9d1d9; }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    ul, ol { padding-left: 24px; margin-bottom: 14px; }
+    li { margin-bottom: 4px; color: #c9d1d9; }
+    strong { color: var(--text); }
+    code {
+      font-family: 'JetBrains Mono', 'Fira Code', monospace;
+      font-size: .85em;
+      background: var(--bg3);
+      padding: 2px 6px;
+      border-radius: 4px;
+      color: var(--accent3);
+    }
+    pre {
+      background: #0d1117 !important;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 20px;
+      overflow-x: auto;
+      margin: 16px 0 24px;
+      font-size: .84rem;
+      line-height: 1.6;
+    }
+    pre code { background: none; padding: 0; color: inherit; font-size: inherit; }
+    .hljs { background: transparent !important; }
+    hr { border: none; border-top: 1px solid var(--border); margin: 40px 0; }
+
+    /* ── Callout boxes ───────────────────────────── */
+    .callout {
+      border-radius: 8px;
+      padding: 16px 20px;
+      margin: 20px 0;
+      border-left: 4px solid;
+    }
+    .callout.info  { background: rgba(88,166,255,.08);  border-color: var(--accent); }
+    .callout.tip   { background: rgba(63,185,80,.08);   border-color: var(--accent2); }
+    .callout.warn  { background: rgba(255,166,87,.08);  border-color: var(--accent4); }
+    .callout.note  { background: rgba(210,168,255,.08); border-color: var(--accent3); }
+    .callout p { margin: 0; }
+    .callout strong { display: block; margin-bottom: 6px; font-size: .8rem; text-transform: uppercase; letter-spacing: .05em; }
+
+    /* ── Tables ──────────────────────────────────── */
+    .table-wrap { overflow-x: auto; margin: 16px 0 24px; }
+    table { width: 100%; border-collapse: collapse; font-size: .85rem; }
+    th {
+      background: var(--bg3);
+      padding: 10px 14px;
+      text-align: left;
+      font-weight: 600;
+      color: var(--text);
+      border-bottom: 2px solid var(--border);
+    }
+    td { padding: 9px 14px; border-bottom: 1px solid var(--border); vertical-align: top; color: #c9d1d9; }
+    tr:hover td { background: rgba(255,255,255,.02); }
+    td code { font-size: .8rem; }
+
+    /* ── API cards ───────────────────────────────── */
+    .api-card {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      margin-bottom: 12px;
+      overflow: hidden;
+    }
+    .api-card-header {
+      background: var(--bg3);
+      padding: 10px 16px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .api-card-header code { background: none; padding: 0; color: var(--accent4); font-size: .9rem; }
+    .api-badge {
+      font-size: .68rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 12px;
+      text-transform: uppercase;
+    }
+    .badge-fn  { background: rgba(88,166,255,.2);  color: var(--accent); }
+    .badge-type{ background: rgba(210,168,255,.2); color: var(--accent3); }
+    .badge-enum{ background: rgba(63,185,80,.2);   color: var(--accent2); }
+    .api-card-body { padding: 12px 16px; font-size: .85rem; }
+    .api-card-body p { margin-bottom: 6px; }
+
+    /* ── Diagram wrapper ─────────────────────────── */
+    .diagram {
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 24px;
+      margin: 20px 0;
+      overflow-x: auto;
+      text-align: center;
+    }
+    .mermaid svg { max-width: 100%; }
+
+    /* ── Feature grid ────────────────────────────── */
+    .feature-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: 16px;
+      margin: 20px 0 32px;
+    }
+    .feature-card {
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 20px;
+      transition: border-color .2s;
+    }
+    .feature-card:hover { border-color: var(--accent); }
+    .feature-icon { font-size: 1.8rem; margin-bottom: 10px; }
+    .feature-card h4 { color: var(--text); margin: 0 0 8px; font-size: .95rem; }
+    .feature-card p  { color: var(--text-muted); font-size: .83rem; margin: 0; }
+
+    /* ── Steps ───────────────────────────────────── */
+    .steps { counter-reset: step; }
+    .step  { display: flex; gap: 16px; margin-bottom: 20px; }
+    .step-num {
+      counter-increment: step;
+      width: 28px; min-width: 28px; height: 28px;
+      background: var(--accent);
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: .8rem; font-weight: 700; color: #000;
+      margin-top: 4px;
+    }
+    .step-content h4 { margin-top: 0; color: var(--text); }
+
+    /* ── Badge ───────────────────────────────────── */
+    .badge {
+      display: inline-block;
+      font-size: .72rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 12px;
+      text-transform: uppercase;
+      vertical-align: middle;
+      margin-left: 6px;
+    }
+    .badge-new  { background: rgba(63,185,80,.2);  color: var(--accent2); }
+    .badge-warn { background: rgba(255,123,114,.2);color: var(--accent5); }
+    .badge-rec  { background: rgba(88,166,255,.2); color: var(--accent); }
+
+    /* ── TOC section anchor ──────────────────────── */
+    .section-anchor { scroll-margin-top: 24px; }
+
+    /* ── Responsive ──────────────────────────────── */
+    @media (max-width: 900px) {
+      #sidebar { display: none; }
+      #main { padding: 24px 20px 60px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ═══════════════════════ SIDEBAR ═══════════════════════ -->
+<aside id="sidebar">
+  <div id="sidebar-header">
+    <h1>ggml</h1>
+    <p>Tensor Library for Machine Learning</p>
+  </div>
+  <div id="sidebar-search">
+    <input id="search-input" type="text" placeholder="Search docs…" />
+  </div>
+  <nav id="sidebar-nav">
+    <div class="nav-section">
+      <div class="nav-section-title">Getting Started</div>
+      <a class="nav-link top" href="#overview">Overview</a>
+      <a class="nav-link" href="#features">Features &amp; Capabilities</a>
+      <a class="nav-link" href="#build">Building ggml</a>
+      <a class="nav-link" href="#architecture">Architecture</a>
+    </div>
+    <div class="nav-section">
+      <div class="nav-section-title">Core API</div>
+      <a class="nav-link top" href="#context">Context &amp; Memory</a>
+      <a class="nav-link" href="#tensors">Tensor Creation</a>
+      <a class="nav-link" href="#types">Data Types</a>
+      <a class="nav-link" href="#ops">Operations</a>
+      <a class="nav-link" href="#activations">Activations</a>
+      <a class="nav-link" href="#normalization">Normalization</a>
+      <a class="nav-link" href="#matmul">Matrix Operations</a>
+      <a class="nav-link" href="#shaping">Shaping &amp; Views</a>
+      <a class="nav-link" href="#attention">Attention &amp; RoPE</a>
+      <a class="nav-link" href="#conv">Convolutions</a>
+      <a class="nav-link" href="#quantization">Quantization</a>
+    </div>
+    <div class="nav-section">
+      <div class="nav-section-title">Compute Graph</div>
+      <a class="nav-link top" href="#cgraph">Computation Graph</a>
+      <a class="nav-link" href="#autograd">Automatic Differentiation</a>
+      <a class="nav-link" href="#execution">Execution</a>
+    </div>
+    <div class="nav-section">
+      <div class="nav-section-title">Backend System</div>
+      <a class="nav-link top" href="#backends">Backend Overview</a>
+      <a class="nav-link" href="#backend-types">Device Types</a>
+      <a class="nav-link" href="#backend-buffers">Buffers &amp; Allocation</a>
+      <a class="nav-link" href="#backend-sched">Scheduler</a>
+      <a class="nav-link" href="#backend-events">Events &amp; Sync</a>
+    </div>
+    <div class="nav-section">
+      <div class="nav-section-title">Training</div>
+      <a class="nav-link top" href="#optimizer">Optimizer API</a>
+      <a class="nav-link" href="#dataset">Datasets</a>
+      <a class="nav-link" href="#loss">Loss Functions</a>
+    </div>
+    <div class="nav-section">
+      <div class="nav-section-title">Examples</div>
+      <a class="nav-link top" href="#ex-simple-ctx">Simple (Context API)</a>
+      <a class="nav-link top" href="#ex-simple-backend">Simple (Backend API)</a>
+      <a class="nav-link top" href="#ex-gpt2">GPT-2 Inference</a>
+      <a class="nav-link top" href="#ex-mnist">MNIST Training</a>
+    </div>
+    <div class="nav-section">
+      <div class="nav-section-title">Formats</div>
+      <a class="nav-link top" href="#gguf">GGUF File Format</a>
+      <a class="nav-link" href="#gguf-load">Loading Models (GGUF→ggml)</a>
+    </div>
+    <div class="nav-section">
+      <div class="nav-section-title">Production</div>
+      <a class="nav-link top" href="#prod-patterns">Production Patterns</a>
+      <a class="nav-link" href="#kv-cache">KV Cache (LLM Inference)</a>
+      <a class="nav-link" href="#graph-reuse">Graph Reuse</a>
+      <a class="nav-link" href="#custom-ops">Custom Operations</a>
+      <a class="nav-link" href="#thread-management">Thread Management</a>
+      <a class="nav-link" href="#error-handling">Error Handling</a>
+    </div>
+    <div class="nav-section">
+      <div class="nav-section-title">Performance</div>
+      <a class="nav-link top" href="#perf-guide">Performance Guide</a>
+      <a class="nav-link" href="#quant-selection">Quantization Selection</a>
+      <a class="nav-link" href="#cpu-features">CPU Feature Detection</a>
+    </div>
+    <div class="nav-section">
+      <div class="nav-section-title">Debugging</div>
+      <a class="nav-link top" href="#debugging">Debugging &amp; Profiling</a>
+      <a class="nav-link" href="#pitfalls">Common Pitfalls</a>
+    </div>
+    <div class="nav-section">
+      <div class="nav-section-title">Integration</div>
+      <a class="nav-link top" href="#cmake-integration">CMake Integration</a>
+    </div>
+  </nav>
+</aside>
+
+<!-- ═══════════════════════ MAIN ═══════════════════════ -->
+<main id="main">
+
+<!-- ────────────────────────────────────────────────────── -->
+<!--  OVERVIEW                                             -->
+<!-- ────────────────────────────────────────────────────── -->
+<section id="overview" class="section-anchor">
+  <h1>ggml Documentation</h1>
+  <p>
+    <strong>ggml</strong> is a minimalist, high-performance C tensor library designed for machine learning inference and
+    training. It is the foundation of popular projects like
+    <a href="https://github.com/ggerganov/llama.cpp">llama.cpp</a>,
+    <a href="https://github.com/ggerganov/whisper.cpp">whisper.cpp</a>, and many others.
+  </p>
+  <p>
+    ggml uses a <em>define-then-compute</em> paradigm: you describe a mathematical computation as a
+    <strong>computation graph</strong> of tensor operations, then execute it once — or repeatedly — using any
+    available hardware backend.
+  </p>
+
+  <div class="callout info">
+    <p><strong>Quick Start</strong></p>
+    <p>New to ggml? Start with <a href="#ex-simple-ctx">the simple matrix multiply example</a>, then read
+    the <a href="#architecture">architecture overview</a> to understand how tensors, graphs, and backends connect.</p>
+  </div>
+
+  <h2 id="features">Features &amp; Capabilities</h2>
+  <div class="feature-grid">
+    <div class="feature-card">
+      <div class="feature-icon">⚡</div>
+      <h4>Zero-allocation Runtime</h4>
+      <p>All memory is preallocated at init time. No heap allocations during forward or backward passes.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">🔢</div>
+      <h4>Integer Quantization</h4>
+      <p>20+ quantization formats (Q2_K–Q8_K, IQ2–IQ4) drastically reduce model sizes with minimal quality loss.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">🖥️</div>
+      <h4>Multi-Backend</h4>
+      <p>Run on CPU, CUDA (NVIDIA), Metal (Apple), Vulkan, OpenCL, SYCL, BLAS, and more via a unified API.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">∂</div>
+      <h4>Automatic Differentiation</h4>
+      <p>Full forward and backward pass support for all operations. Enables gradient-based optimization.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">🏋️</div>
+      <h4>Built-in Optimizers</h4>
+      <p>AdamW and SGD optimizers with configurable hyperparameters. High-level training API via ggml-opt.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">🔀</div>
+      <h4>Tensor Parallelism</h4>
+      <p>Meta backend supports splitting tensors across multiple devices for large-model inference.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">📦</div>
+      <h4>No Dependencies</h4>
+      <p>Pure C/C++ with zero required third-party libraries. Optional BLAS for accelerated CPU matmul.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">🏗️</div>
+      <h4>GGUF Model Format</h4>
+      <p>Extensible binary format for ML models. Key-value metadata + tensor data in a single file.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">🔥</div>
+      <h4>Flash Attention</h4>
+      <p>Fused Flash Attention kernel with ALiBi, sliding window, and logit softcapping support.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">🧵</div>
+      <h4>CPU Threading</h4>
+      <p>Built-in multithreaded CPU execution. Configurable number of threads per compute call.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">👁️</div>
+      <h4>Vision Support</h4>
+      <p>Convolutions, pooling, upscaling, SAM, YOLO, and multi-modal RoPE (M-RoPE) for vision models.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">📐</div>
+      <h4>4D Tensors</h4>
+      <p>Up to 4-dimensional tensors with arbitrary strides. Non-contiguous views, permutations, transposes.</p>
+    </div>
+  </div>
+
+  <h3>Supported Data Types</h3>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Category</th><th>Types</th><th>Notes</th></tr></thead>
+      <tbody>
+        <tr><td>Float</td><td><code>F32</code>, <code>F64</code>, <code>F16</code>, <code>BF16</code></td><td>Full precision and half precision</td></tr>
+        <tr><td>Integer</td><td><code>I8</code>, <code>I16</code>, <code>I32</code>, <code>I64</code></td><td>Fixed-width integers</td></tr>
+        <tr><td>Classic Quantized</td><td><code>Q4_0</code>, <code>Q4_1</code>, <code>Q5_0</code>, <code>Q5_1</code>, <code>Q8_0</code>, <code>Q8_1</code></td><td>Block-quantized, 32 values/block</td></tr>
+        <tr><td>K-Quantized</td><td><code>Q2_K</code>, <code>Q3_K</code>, <code>Q4_K</code>, <code>Q5_K</code>, <code>Q6_K</code>, <code>Q8_K</code></td><td>Super-block quantization, best quality/size ratio</td></tr>
+        <tr><td>IQ (imatrix)</td><td><code>IQ1_S</code>, <code>IQ2_XXS</code>, <code>IQ2_XS</code>, <code>IQ3_XXS</code>, <code>IQ4_NL</code>, <code>IQ4_XS</code></td><td>Importance-matrix-aware quantization</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ────────────────────────────────────────────────────── -->
+<!--  BUILD                                                -->
+<!-- ────────────────────────────────────────────────────── -->
+<section id="build" class="section-anchor">
+  <h2>Building ggml</h2>
+
+  <div class="steps">
+    <div class="step">
+      <div class="step-num"></div>
+      <div class="step-content">
+        <h4>Clone the repository</h4>
+        <pre><code class="language-bash">git clone https://github.com/ggml-org/ggml
+cd ggml</code></pre>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num"></div>
+      <div class="step-content">
+        <h4>Install Python dependencies (optional, for conversion scripts)</h4>
+        <pre><code class="language-bash">python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt</code></pre>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num"></div>
+      <div class="step-content">
+        <h4>Configure and build</h4>
+        <pre><code class="language-bash">mkdir build && cd build
+cmake ..
+cmake --build . --config Release -j$(nproc)</code></pre>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num"></div>
+      <div class="step-content">
+        <h4>Enable optional backends</h4>
+        <pre><code class="language-bash"># CUDA (NVIDIA GPUs)
+cmake .. -DGGML_CUDA=ON
+
+# Vulkan (cross-platform GPU)
+cmake .. -DGGML_VULKAN=ON
+
+# Metal (Apple Silicon / macOS)
+cmake .. -DGGML_METAL=ON
+
+# OpenBLAS (CPU acceleration)
+cmake .. -DGGML_BLAS=ON -DGGML_BLAS_VENDOR=OpenBLAS</code></pre>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ────────────────────────────────────────────────────── -->
+<!--  ARCHITECTURE                                         -->
+<!-- ────────────────────────────────────────────────────── -->
+<section id="architecture" class="section-anchor">
+  <h2>Architecture Overview</h2>
+  <p>ggml is structured in three layers. Understanding them lets you use the library effectively at every level.</p>
+
+  <div class="diagram">
+    <div class="mermaid">
+graph TD
+    subgraph "User Code"
+        UC["Your Application"]
+    end
+
+    subgraph "High-Level API (ggml-opt.h)"
+        OPT["ggml_opt_context\nDatasets, Loss, AdamW/SGD"]
+    end
+
+    subgraph "Core API (ggml.h)"
+        CTX["ggml_context\nMemory arena"]
+        TENSOR["ggml_tensor\nN-dim arrays"]
+        GRAPH["ggml_cgraph\nComputation DAG"]
+    end
+
+    subgraph "Backend Layer (ggml-backend.h)"
+        SCHED["ggml_backend_sched\nMulti-device scheduler"]
+        GALLOC["ggml_gallocr\nGraph memory allocator"]
+        BE["ggml_backend\nCompute stream"]
+    end
+
+    subgraph "Hardware Backends"
+        CPU["CPU\n(threaded)"]
+        CUDA["CUDA\n(NVIDIA)"]
+        METAL["Metal\n(Apple)"]
+        VK["Vulkan\n(cross-GPU)"]
+        OTHER["OpenCL / SYCL /\nBLAS / RPC / …"]
+    end
+
+    UC --> OPT
+    UC --> CTX
+    CTX --> TENSOR
+    TENSOR --> GRAPH
+    GRAPH --> SCHED
+    SCHED --> GALLOC
+    SCHED --> BE
+    BE --> CPU
+    BE --> CUDA
+    BE --> METAL
+    BE --> VK
+    BE --> OTHER
+
+    style UC fill:#58a6ff,color:#000
+    style OPT fill:#d2a8ff,color:#000
+    style CTX fill:#3fb950,color:#000
+    style TENSOR fill:#3fb950,color:#000
+    style GRAPH fill:#3fb950,color:#000
+    style SCHED fill:#ffa657,color:#000
+    style GALLOC fill:#ffa657,color:#000
+    style BE fill:#ffa657,color:#000
+    </div>
+  </div>
+
+  <h3>Define-Then-Compute Model</h3>
+  <p>ggml separates <em>graph definition</em> from <em>graph execution</em>:</p>
+
+  <div class="diagram">
+    <div class="mermaid">
+sequenceDiagram
+    participant App as Application
+    participant Ctx as ggml_context
+    participant Graph as ggml_cgraph
+    participant Backend as ggml_backend
+    participant HW as Hardware
+
+    App->>Ctx: ggml_init(params)  [allocate arena]
+    App->>Ctx: ggml_new_tensor_2d(...)  [no memory alloc]
+    App->>Graph: ggml_new_graph(ctx)
+    App->>Graph: ggml_mul_mat / ggml_add / ...  [build DAG]
+    App->>Graph: ggml_build_forward_expand(gf, result)
+
+    App->>Backend: ggml_gallocr_alloc_graph(galloc, gf)  [allocate buffers]
+    App->>Backend: ggml_backend_tensor_set(tensor, data)  [upload data]
+    App->>Backend: ggml_backend_graph_compute(backend, gf)
+    Backend->>HW: dispatch kernels
+    HW-->>Backend: results
+    App->>Backend: ggml_backend_tensor_get(result, out)
+    App->>Ctx: ggml_free(ctx)
+    </div>
+  </div>
+
+  <h3>Tensor Memory Layout</h3>
+  <p>
+    ggml tensors are stored in <strong>row-major order</strong> with explicit strides (<code>nb</code>),
+    enabling zero-copy views, transposes, and permutations.
+  </p>
+  <div class="diagram">
+    <div class="mermaid">
+graph LR
+    subgraph "ggml_tensor fields"
+        NE["ne[4]\nnumber of elements\nper dimension"]
+        NB["nb[4]\nbytes per stride\nper dimension"]
+        DATA["*data\nraw pointer to\ncontiguous buffer"]
+        TYPE["type\nF32 / Q4_K / …"]
+        OP["op\nGGML_OP_ADD etc."]
+        SRC["src[10]\nsource tensors\nfor backprop"]
+    end
+    style NE fill:#3fb950,color:#000
+    style NB fill:#3fb950,color:#000
+    style DATA fill:#58a6ff,color:#000
+    style TYPE fill:#d2a8ff,color:#000
+    style OP fill:#ffa657,color:#000
+    style SRC fill:#ff7b72,color:#000
+    </div>
+  </div>
+
+  <div class="callout note">
+    <p><strong>Stride Formula</strong></p>
+    <p>To access element at <code>(x, y)</code> in a 2-D tensor: <code>(char*)t->data + y * t->nb[1] + x * t->nb[0]</code>.
+    For F32, <code>nb[0] == 4</code>. For a transposed tensor, <code>nb[0] &gt; nb[1]</code>.</p>
+  </div>
+</section>
+
+<!-- ────────────────────────────────────────────────────── -->
+<!--  CONTEXT & MEMORY                                     -->
+<!-- ────────────────────────────────────────────────────── -->
+<section id="context" class="section-anchor">
+  <h2>Context &amp; Memory Management</h2>
+  <p>
+    A <code>ggml_context</code> is a fixed-size memory arena. All tensor <em>metadata</em>
+    (structs, names, graph nodes) is allocated from it. Compute buffers live in separate backend buffers.
+  </p>
+
+  <h3>ggml_init_params</h3>
+  <pre><code class="language-c">struct ggml_init_params {
+    size_t mem_size;    // size of the memory pool in bytes
+    void * mem_buffer;  // if NULL, ggml allocates internally
+    bool   no_alloc;    // if true, tensors are metadata-only (no data ptr)
+                        // use this when a backend allocator manages data
+};</code></pre>
+
+  <h3>Lifecycle Functions</h3>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Function</th><th>Description</th></tr></thead>
+      <tbody>
+        <tr><td><code>ggml_init(params)</code></td><td>Create a new context with given memory parameters</td></tr>
+        <tr><td><code>ggml_reset(ctx)</code></td><td>Reset context (free all tensors but keep buffer)</td></tr>
+        <tr><td><code>ggml_free(ctx)</code></td><td>Destroy context and release memory</td></tr>
+        <tr><td><code>ggml_used_mem(ctx)</code></td><td>Query bytes currently used in the arena</td></tr>
+        <tr><td><code>ggml_get_max_tensor_size(ctx)</code></td><td>Get size of the largest tensor in the context</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="callout tip">
+    <p><strong>Tip — Sizing Your Context</strong></p>
+    <p>The context only needs to hold tensor <em>metadata</em>, not data.
+    Use <code>ggml_tensor_overhead() * num_tensors + ggml_graph_overhead()</code> as a sizing formula when
+    using a backend allocator for data.</p>
+  </div>
+
+  <pre><code class="language-c">// Sizing example: metadata-only context for graph building
+size_t ctx_size = ggml_tensor_overhead() * 128   // 128 tensors max
+                + ggml_graph_overhead();          // graph structure
+
+struct ggml_init_params params = {
+    .mem_size   = ctx_size,
+    .mem_buffer = NULL,
+    .no_alloc   = true,   // data is managed by the backend allocator
+};
+
+struct ggml_context * ctx = ggml_init(params);</code></pre>
+</section>
+
+<!-- ────────────────────────────────────────────────────── -->
+<!--  TENSOR CREATION                                      -->
+<!-- ────────────────────────────────────────────────────── -->
+<section id="tensors" class="section-anchor">
+  <h2>Tensor Creation</h2>
+
+  <h3>New Tensors</h3>
+  <pre><code class="language-c">// 1D vector of 512 float32 values
+struct ggml_tensor * v = ggml_new_tensor_1d(ctx, GGML_TYPE_F32, 512);
+
+// 2D matrix: 768 columns × 12 rows  (ne[0]=768, ne[1]=12)
+struct ggml_tensor * m = ggml_new_tensor_2d(ctx, GGML_TYPE_F32, 768, 12);
+
+// 3D tensor for attention heads
+struct ggml_tensor * a = ggml_new_tensor_3d(ctx, GGML_TYPE_F32, 64, 12, 128);
+
+// 4D tensor (used for convolutional feature maps)
+struct ggml_tensor * f = ggml_new_tensor_4d(ctx, GGML_TYPE_F32, W, H, C, N);</code></pre>
+
+  <h3>Copy &amp; View</h3>
+  <pre><code class="language-c">// Duplicate — new tensor with same shape/type (no data copy)
+struct ggml_tensor * copy = ggml_dup_tensor(ctx, src);
+
+// View — shares underlying data, no copy
+struct ggml_tensor * view = ggml_view_tensor(ctx, src);</code></pre>
+
+  <h3>Named Tensors</h3>
+  <pre><code class="language-c">ggml_set_name(tensor, "my_weight");
+const char * name = ggml_get_name(tensor); // "my_weight"
+
+// Formatted name (like printf)
+ggml_format_name(tensor, "layer_%d.weight", layer_idx);</code></pre>
+
+  <h3>Scalar Helpers</h3>
+  <pre><code class="language-c">struct ggml_tensor * s = ggml_new_f32(ctx, 3.14f);  // f32 scalar
+ggml_set_f32(tensor, 0.0f);                         // fill with constant
+float val = ggml_get_f32_1d(tensor, idx);           // read flat index
+ggml_set_f32_1d(tensor, idx, val);                  // write flat index</code></pre>
+</section>
+
+<!-- ────────────────────────────────────────────────────── -->
+<!--  DATA TYPES                                           -->
+<!-- ────────────────────────────────────────────────────── -->
+<section id="types" class="section-anchor">
+  <h2>Data Types (<code>ggml_type</code>)</h2>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>Enum</th><th>Bits/elem</th><th>Block size</th><th>Use case</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><code>GGML_TYPE_F32</code></td><td>32</td><td>1</td><td>Default precision, parameters, activations</td></tr>
+        <tr><td><code>GGML_TYPE_F16</code></td><td>16</td><td>1</td><td>Half precision, KV-cache, embeddings</td></tr>
+        <tr><td><code>GGML_TYPE_BF16</code></td><td>16</td><td>1</td><td>Brain float (wider dynamic range than F16)</td></tr>
+        <tr><td><code>GGML_TYPE_F64</code></td><td>64</td><td>1</td><td>Double precision (rare)</td></tr>
+        <tr><td><code>GGML_TYPE_I8/I16/I32/I64</code></td><td>8–64</td><td>1</td><td>Integer tensors, indices, counts</td></tr>
+        <tr><td><code>GGML_TYPE_Q4_0</code></td><td>4</td><td>32</td><td>4-bit weights, lowest memory</td></tr>
+        <tr><td><code>GGML_TYPE_Q4_K</code></td><td>4.5</td><td>256</td><td>K-quant 4-bit, excellent quality</td></tr>
+        <tr><td><code>GGML_TYPE_Q5_K</code></td><td>5.5</td><td>256</td><td>K-quant 5-bit, near-fp16 quality</td></tr>
+        <tr><td><code>GGML_TYPE_Q8_0</code></td><td>8</td><td>32</td><td>8-bit, used internally for matmul inputs</td></tr>
+        <tr><td><code>GGML_TYPE_IQ4_NL</code></td><td>4</td><td>32</td><td>Non-linear imatrix 4-bit</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>Type Introspection</h3>
+  <pre><code class="language-c">const char * name  = ggml_type_name(GGML_TYPE_Q4_K);  // "q4_K"
+size_t       bsize = ggml_type_size(GGML_TYPE_Q4_K);  // bytes per block
+int64_t      blk   = ggml_blck_size(GGML_TYPE_Q4_K);  // elements per block
+bool         isq   = ggml_is_quantized(GGML_TYPE_Q4_K); // true</code></pre>
+</section>
+
+<!-- ────────────────────────────────────────────────────── -->
+<!--  OPERATIONS                                           -->
+<!-- ────────────────────────────────────────────────────── -->
+<section id="ops" class="section-anchor">
+  <h2>Operations Reference</h2>
+  <p>All operations return a <em>new</em> tensor node that is lazily computed when
+  <code>ggml_backend_graph_compute</code> is called. In-place variants (suffixed <code>_inplace</code>)
+  write the result back into the first source tensor.</p>
+
+  <h3>Element-wise Arithmetic</h3>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Function</th><th>Operation</th><th>Notes</th></tr></thead>
+      <tbody>
+        <tr><td><code>ggml_add(ctx, a, b)</code></td><td><code>a + b</code></td><td>Broadcasts b along batch dims</td></tr>
+        <tr><td><code>ggml_add1(ctx, a, scalar)</code></td><td><code>a + scalar</code></td><td>Add scalar tensor</td></tr>
+        <tr><td><code>ggml_sub(ctx, a, b)</code></td><td><code>a - b</code></td><td></td></tr>
+        <tr><td><code>ggml_mul(ctx, a, b)</code></td><td><code>a ⊙ b</code></td><td>Element-wise (Hadamard)</td></tr>
+        <tr><td><code>ggml_div(ctx, a, b)</code></td><td><code>a ⊘ b</code></td><td>Element-wise division</td></tr>
+        <tr><td><code>ggml_sqr(ctx, a)</code></td><td><code>a²</code></td><td></td></tr>
+        <tr><td><code>ggml_sqrt(ctx, a)</code></td><td><code>√a</code></td><td></td></tr>
+        <tr><td><code>ggml_log(ctx, a)</code></td><td><code>ln(a)</code></td><td></td></tr>
+        <tr><td><code>ggml_abs(ctx, a)</code></td><td><code>|a|</code></td><td></td></tr>
+        <tr><td><code>ggml_neg(ctx, a)</code></td><td><code>-a</code></td><td></td></tr>
+        <tr><td><code>ggml_scale(ctx, a, s)</code></td><td><code>a × s</code></td><td>Multiply by float scalar</td></tr>
+        <tr><td><code>ggml_clamp(ctx, a, min, max)</code></td><td><code>clamp(a)</code></td><td>Elementwise clamp</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>Reduction Operations</h3>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Function</th><th>Description</th></tr></thead>
+      <tbody>
+        <tr><td><code>ggml_sum(ctx, a)</code></td><td>Sum all elements → scalar</td></tr>
+        <tr><td><code>ggml_sum_rows(ctx, a)</code></td><td>Sum along rows → column vector</td></tr>
+        <tr><td><code>ggml_mean(ctx, a)</code></td><td>Mean along rows</td></tr>
+        <tr><td><code>ggml_argmax(ctx, a)</code></td><td>Argmax along last dim → I32</td></tr>
+        <tr><td><code>ggml_cumsum(ctx, a)</code></td><td>Cumulative sum</td></tr>
+        <tr><td><code>ggml_soft_max(ctx, a)</code></td><td>Softmax along last dimension</td></tr>
+        <tr><td><code>ggml_soft_max_ext(ctx, a, mask, scale, max_bias)</code></td><td>Softmax + ALiBi mask</td></tr>
+        <tr><td><code>ggml_top_k(ctx, a, k)</code></td><td>Top-k values along last dim</td></tr>
+        <tr><td><code>ggml_argsort(ctx, a, order)</code></td><td>Return sorted indices (ASC/DESC)</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ────────────────────────────────────────────────────── -->
+<!--  ACTIVATIONS                                          -->
+<!-- ────────────────────────────────────────────────────── -->
+<section id="activations" class="section-anchor">
+  <h2>Activation Functions</h2>
+
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Function</th><th>Formula</th><th>Used in</th></tr></thead>
+      <tbody>
+        <tr><td><code>ggml_relu(ctx, a)</code></td><td>max(0, a)</td><td>CNNs, MLPs</td></tr>
+        <tr><td><code>ggml_leaky_relu(ctx, a, slope, inplace)</code></td><td>a &gt; 0 ? a : slope·a</td><td>Detection models</td></tr>
+        <tr><td><code>ggml_gelu(ctx, a)</code></td><td>a·Φ(a)</td><td>BERT, GPT-2</td></tr>
+        <tr><td><code>ggml_gelu_erf(ctx, a)</code></td><td>Exact GELU via erf</td><td>Precise training</td></tr>
+        <tr><td><code>ggml_gelu_quick(ctx, a)</code></td><td>a·σ(1.702a)</td><td>Fast approximation</td></tr>
+        <tr><td><code>ggml_silu(ctx, a)</code></td><td>a·σ(a) (Swish)</td><td>LLaMA FFN</td></tr>
+        <tr><td><code>ggml_sigmoid(ctx, a)</code></td><td>1/(1+e⁻ᵃ)</td><td>Gates, output layers</td></tr>
+        <tr><td><code>ggml_tanh(ctx, a)</code></td><td>tanh(a)</td><td>RNNs, LSTM</td></tr>
+        <tr><td><code>ggml_hardswish(ctx, a)</code></td><td>a·ReLU6(a+3)/6</td><td>MobileNet</td></tr>
+        <tr><td><code>ggml_exp(ctx, a)</code></td><td>eᵃ</td><td>Custom losses</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>Gated Linear Units (GLU)</h3>
+  <pre><code class="language-c">// Input tensor a is split in half along dim 0
+// First half = activation applied, second half = gate
+ggml_tensor * out = ggml_swiglu(ctx, a);    // SiLU gate — LLaMA-3, Mistral
+ggml_tensor * out = ggml_geglu(ctx, a);     // GELU gate — PaLM, Gemma
+ggml_tensor * out = ggml_reglu(ctx, a);     // ReLU gate</code></pre>
+</section>
+
+<!-- ────────────────────────────────────────────────────── -->
+<!--  NORMALIZATION                                        -->
+<!-- ────────────────────────────────────────────────────── -->
+<section id="normalization" class="section-anchor">
+  <h2>Normalization</h2>
+
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Function</th><th>Description</th><th>Common Use</th></tr></thead>
+      <tbody>
+        <tr><td><code>ggml_norm(ctx, a, eps)</code></td><td>Layer Normalization (mean=0, var=1)</td><td>Pre-norm transformers</td></tr>
+        <tr><td><code>ggml_rms_norm(ctx, a, eps)</code></td><td>Root-Mean-Square Normalization</td><td>LLaMA, Mistral, Qwen</td></tr>
+        <tr><td><code>ggml_group_norm(ctx, a, n_groups, eps)</code></td><td>Group Normalization</td><td>CNNs, Diffusion models</td></tr>
+        <tr><td><code>ggml_l2_norm(ctx, a, eps)</code></td><td>L2 Normalization per vector</td><td>Embedding similarity</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="callout note">
+    <p><strong>Applying scale and bias</strong></p>
+    <p>Normalization ops return a normalized tensor only. Apply learnable scale (γ) and bias (β) separately with
+    <code>ggml_mul</code> and <code>ggml_add</code>:</p>
+  </div>
+  <pre><code class="language-c">// RMSNorm + scale (common in LLaMA)
+struct ggml_tensor * normed = ggml_rms_norm(ctx, x, 1e-5f);
+struct ggml_tensor * scaled = ggml_mul(ctx, normed, weight);  // γ·norm(x)</code></pre>
+</section>
+
+<!-- ────────────────────────────────────────────────────── -->
+<!--  MATRIX OPERATIONS                                    -->
+<!-- ────────────────────────────────────────────────────── -->
+<section id="matmul" class="section-anchor">
+  <h2>Matrix Operations</h2>
+
+  <h3>ggml_mul_mat — The Core Operation</h3>
+  <div class="callout warn">
+    <p><strong>Column-major convention</strong></p>
+    <p>ggml stores matrices in <strong>column-major</strong> order (ne[0] = number of rows).
+    <code>ggml_mul_mat(ctx, A, B)</code> computes <strong>A · Bᵀ</strong>.
+    A has shape <code>[K, M]</code>, B has shape <code>[K, N]</code>, result is <code>[M, N]</code>.</p>
+  </div>
+
+  <pre><code class="language-c">// A: [K=64, M=128]  B: [K=64, N=32]
+// Result: [M=128, N=32]  (equivalent to A_row × B_row^T)
+struct ggml_tensor * result = ggml_mul_mat(ctx, A, B);
+
+// Batched matrix multiplication (B and C batched over dim 2 and 3)
+// A: [K, M]  B: [K, N, batch]  → result: [M, N, batch]
+struct ggml_tensor * batched = ggml_mul_mat(ctx, A, B);</code></pre>
+
+  <h3>Indirect Matrix Multiply (Mixture of Experts)</h3>
+  <pre><code class="language-c">// as: [K, M, n_experts]  b: [K, N]  ids: [n_experts_used, N]
+// Selects different weight matrices per token
+struct ggml_tensor * moe_out = ggml_mul_mat_id(ctx, as, b, ids);</code></pre>
+
+  <h3>Outer Product</h3>
+  <pre><code class="language-c">// a: [M]  b: [N]  → result: [M, N]
+struct ggml_tensor * outer = ggml_out_prod(ctx, a, b);</code></pre>
+</section>
+
+<!-- ────────────────────────────────────────────────────── -->
+<!--  SHAPING & VIEWS                                      -->
+<!-- ────────────────────────────────────────────────────── -->
+<section id="shaping" class="section-anchor">
+  <h2>Shaping &amp; Views</h2>
+  <p>Reshape, view, and permute operations are <strong>zero-copy</strong> — they create new tensor metadata
+  pointing at the same data buffer.</p>
+
+  <h3>Reshape</h3>
+  <pre><code class="language-c">// Flatten to 1D
+struct ggml_tensor * flat = ggml_reshape_1d(ctx, tensor, total_elements);
+
+// Reshape to 2D
+struct ggml_tensor * mat = ggml_reshape_2d(ctx, tensor, cols, rows);
+
+// Reshape using another tensor's shape
+struct ggml_tensor * like = ggml_reshape(ctx, src, template_tensor);</code></pre>
+
+  <h3>View (non-contiguous slice)</h3>
+  <pre><code class="language-c">// 1D view: n0 elements starting at byte offset
+struct ggml_tensor * v1 = ggml_view_1d(ctx, src, n0, byte_offset);
+
+// 2D view with custom stride nb1 (bytes per row)
+struct ggml_tensor * v2 = ggml_view_2d(ctx, src, n0, n1, nb1, offset);
+
+// Extract row i from 2D matrix
+struct ggml_tensor * row = ggml_view_1d(ctx, mat, cols, i * mat->nb[1]);</code></pre>
+
+  <h3>Permute &amp; Transpose</h3>
+  <pre><code class="language-c">// Permute axes: [a0,a1,a2,a3] defines new order
+// e.g., for NHWC → NCHW: permute(0,3,1,2) would reorder as [N,C,H,W]
+struct ggml_tensor * p = ggml_permute(ctx, t, axis0, axis1, axis2, axis3);
+
+// Swap first two dimensions (transpose 2D matrix)
+struct ggml_tensor * T = ggml_transpose(ctx, matrix);
+
+// Make contiguous copy (needed after permute for some backends)
+struct ggml_tensor * c = ggml_cont(ctx, permuted);</code></pre>
+
+  <h3>Row Gathering (Embedding Lookup)</h3>
+  <pre><code class="language-c">// data: [hidden_dim, vocab_size]  indices: [seq_len] (I32)
+// result: [hidden_dim, seq_len]
+struct ggml_tensor * embeds = ggml_get_rows(ctx, embedding_table, token_ids);</code></pre>
+</section>
+
+<!-- ────────────────────────────────────────────────────── -->
+<!--  ATTENTION & ROPE                                     -->
+<!-- ────────────────────────────────────────────────────── -->
+<section id="attention" class="section-anchor">
+  <h2>Attention &amp; Positional Encodings</h2>
+
+  <h3>Flash Attention</h3>
+  <pre><code class="language-c">// q: [head_dim, n_heads, seq_len]
+// k: [head_dim, n_kv_heads, kv_seq_len]
+// v: [head_dim, n_kv_heads, kv_seq_len]
+// mask: [kv_seq_len, seq_len] (optional causal mask, F32 or F16)
+struct ggml_tensor * attn_out = ggml_flash_attn_ext(
+    ctx,
+    q, k, v,
+    mask,           // NULL for no mask
+    1.0f / sqrtf(head_dim),  // scale
+    0.0f,           // max_bias for ALiBi (0 = disabled)
+    0.0f            // logit_softcap for Gemma (0 = disabled)
+);</code></pre>
+
+  <h3>Rotary Position Embeddings (RoPE)</h3>
+  <pre><code class="language-c">// Basic RoPE
+struct ggml_tensor * q_rope = ggml_rope(
+    ctx, q,
+    positions,    // I32 tensor of token positions
+    n_dims,       // number of dimensions to rotate
+    mode          // GGML_ROPE_TYPE_NEOX for GPT-NeoX/LLaMA
+);
+
+// Extended RoPE with frequency scaling (YaRN, LLaMA-3)
+struct ggml_tensor * q_rope = ggml_rope_ext(
+    ctx, q, positions, NULL,
+    n_dims, mode,
+    n_ctx_orig,    // original context length
+    freq_base,     // e.g. 10000.0f
+    freq_scale,    // e.g. 1.0f
+    ext_factor,    // YaRN extrapolation factor
+    attn_factor,   // YaRN attention factor
+    beta_fast,     // YaRN beta_fast
+    beta_slow      // YaRN beta_slow
+);</code></pre>
+
+  <h3>Causal Masking</h3>
+  <pre><code class="language-c">// Add -inf to upper triangle for causal (autoregressive) attention
+struct ggml_tensor * masked = ggml_diag_mask_inf(ctx, scores, n_past);</code></pre>
+</section>
+
+<!-- ────────────────────────────────────────────────────── -->
+<!--  CONVOLUTIONS                                         -->
+<!-- ────────────────────────────────────────────────────── -->
+<section id="conv" class="section-anchor">
+  <h2>Convolutions &amp; Pooling</h2>
+
+  <h3>1D Convolution</h3>
+  <pre><code class="language-c">// kernel: [K, C_in, C_out]  data: [L, C_in, N]
+struct ggml_tensor * y = ggml_conv_1d(ctx, kernel, data, stride, padding, dilation);
+
+// Depthwise 1D convolution (groups=C_in)
+struct ggml_tensor * y = ggml_conv_1d_dw(ctx, kernel, data, s0, p0, d0);</code></pre>
+
+  <h3>2D Convolution</h3>
+  <pre><code class="language-c">// kernel: [KW, KH, C_in, C_out]  data: [W, H, C_in, N]
+struct ggml_tensor * y = ggml_conv_2d(
+    ctx, kernel, data,
+    s0, s1,   // stride W, H
+    p0, p1,   // padding W, H
+    d0, d1    // dilation W, H
+);
+
+// Depthwise separable convolution
+struct ggml_tensor * y = ggml_conv_2d_dw(ctx, kernel, data, s0, s1, p0, p1, d0, d1);</code></pre>
+
+  <h3>Pooling</h3>
+  <pre><code class="language-c">// 2D max pooling
+struct ggml_tensor * p = ggml_pool_2d(
+    ctx, a, GGML_OP_POOL_MAX,
+    k0, k1,   // kernel size W, H
+    s0, s1,   // stride W, H
+    p0, p1    // padding W, H
+);
+
+// Average pooling
+struct ggml_tensor * p = ggml_pool_2d(ctx, a, GGML_OP_POOL_AVG, k0, k1, s0, s1, p0, p1);</code></pre>
+
+  <h3>Upsampling &amp; Padding</h3>
+  <pre><code class="language-c">// Nearest-neighbor upscale by integer factor
+struct ggml_tensor * up = ggml_upscale(ctx, a, scale_factor, GGML_SCALE_MODE_NEAREST);
+
+// Zero-pad all dimensions
+struct ggml_tensor * padded = ggml_pad(ctx, a, pad_dim0, pad_dim1, pad_dim2, pad_dim3);</code></pre>
+</section>
+
+<!-- ────────────────────────────────────────────────────── -->
+<!--  QUANTIZATION                                         -->
+<!-- ────────────────────────────────────────────────────── -->
+<section id="quantization" class="section-anchor">
+  <h2>Quantization</h2>
+  <p>ggml supports quantizing float tensors to compressed formats for inference.</p>
+
+  <pre><code class="language-c">// Initialize quantization tables for a type
+ggml_quantize_init(GGML_TYPE_Q4_K);
+
+// Quantize a chunk of float data
+// Returns bytes written
+size_t bytes = ggml_quantize_chunk(
+    GGML_TYPE_Q4_K,
+    src_f32,       // input float32 data
+    dst_quantized, // output buffer
+    0,             // start row
+    n_rows,        // number of rows
+    n_per_row,     // elements per row
+    imatrix        // importance matrix (NULL for no imatrix)
+);
+
+// Check if imatrix is required for quality
+bool needs_imatrix = ggml_quantize_requires_imatrix(GGML_TYPE_IQ4_XS);</code></pre>
+
+  <div class="callout info">
+    <p><strong>Cast vs Quantize</strong></p>
+    <p>Use <code>ggml_cast(ctx, a, type)</code> for runtime type conversion within the compute graph.
+    Use <code>ggml_quantize_chunk()</code> to pre-quantize model weights offline before loading.</p>
+  </div>
+</section>
+
+<!-- ────────────────────────────────────────────────────── -->
+<!--  COMPUTATION GRAPH                                    -->
+<!-- ────────────────────────────────────────────────────── -->
+<section id="cgraph" class="section-anchor">
+  <h2>Computation Graph</h2>
+  <p>
+    A <code>ggml_cgraph</code> is a <strong>directed acyclic graph (DAG)</strong> of tensor operations.
+    Nodes are operations; leaves are input tensors. Building the graph is separated from executing it.
+  </p>
+
+  <h3>Building a Graph</h3>
+  <pre><code class="language-c">// Create a graph (default size = GGML_DEFAULT_GRAPH_SIZE nodes)
+struct ggml_cgraph * gf = ggml_new_graph(ctx);
+
+// Build operations
+struct ggml_tensor * out = ggml_mul_mat(ctx, W, x);
+out = ggml_add(ctx, out, bias);
+out = ggml_gelu(ctx, out);
+
+// Expand graph: registers out and all its transitive dependencies
+ggml_build_forward_expand(gf, out);
+
+// Inspect graph
+int n_nodes  = ggml_graph_n_nodes(gf);
+int n_leafs  = ggml_graph_n_leafs(gf);
+struct ggml_tensor * node = ggml_graph_node(gf, i);   // i = -1 → last node</code></pre>
+
+  <h3>Graph Visualization</h3>
+  <pre><code class="language-c">// Print graph to stdout
+ggml_graph_print(gf);
+
+// Export to Graphviz DOT format
+ggml_graph_dump_dot(gf, NULL, "graph.dot");
+// Then: dot -Tpng graph.dot -o graph.png</code></pre>
+</section>
+
+<!-- ────────────────────────────────────────────────────── -->
+<!--  AUTOGRAD                                             -->
+<!-- ────────────────────────────────────────────────────── -->
+<section id="autograd" class="section-anchor">
+  <h2>Automatic Differentiation</h2>
+  <p>
+    ggml implements reverse-mode automatic differentiation. Every operation has a corresponding
+    backward function that computes gradients.
+  </p>
+
+  <div class="diagram">
+    <div class="mermaid">
+graph LR
+    X["x (input)\nFLAG_PARAM"] --> MUL["mul(x,x)"]
+    A["a (weight)\nFLAG_PARAM"] --> MUL2["mul(a, x²)"]
+    MUL --> MUL2
+    B["b (bias)"] --> ADD["add(a·x², b) = f"]
+    MUL2 --> ADD
+    ADD -->|"grad = df/df = 1"| BACK_ADD["backward:\nda·x², db"]
+    BACK_ADD -->|"grad flows"| BACK_MUL["backward:\ndx = 2ax"]
+
+    style X fill:#3fb950,color:#000
+    style A fill:#3fb950,color:#000
+    style B fill:#3fb950,color:#000
+    style ADD fill:#58a6ff,color:#000
+    </div>
+  </div>
+
+  <pre><code class="language-c">// Mark tensors as parameters (enables gradient tracking)
+ggml_set_param(x);
+ggml_set_param(a);
+
+// Build forward graph
+struct ggml_cgraph * gf = ggml_new_graph_custom(ctx, 2048, /*grads=*/true);
+struct ggml_tensor * f = ggml_add(ctx, ggml_mul(ctx, a, ggml_sqr(ctx, x)), b);
+ggml_build_forward_expand(gf, f);
+
+// Build backward graph (appended to gf)
+struct ggml_cgraph * gb = ggml_graph_dup(ctx, gf);
+ggml_build_backward_expand(ctx, gf, gb, false);
+
+// Set input values
+ggml_set_f32(x, 2.0f);
+ggml_set_f32(a, 3.0f);
+ggml_set_f32(b, 4.0f);
+
+// Compute (both forward and backward)
+ggml_backend_graph_compute(backend, gb);
+
+// Read gradient: df/dx = 2*a*x = 2*3*2 = 12
+float grad_x = ggml_get_f32_1d(x->grad, 0);</code></pre>
+</section>
+
+<!-- ────────────────────────────────────────────────────── -->
+<!--  EXECUTION                                            -->
+<!-- ────────────────────────────────────────────────────── -->
+<section id="execution" class="section-anchor">
+  <h2>Graph Execution</h2>
+
+  <h3>CPU-only (Legacy)</h3>
+  <pre><code class="language-c">// Simple single-backend CPU execution
+ggml_status status = ggml_graph_compute_with_ctx(ctx, gf, n_threads);</code></pre>
+
+  <h3>Backend API (Recommended)</h3>
+  <pre><code class="language-c">// Initialize backend
+ggml_backend_load_all();
+ggml_backend_t backend = ggml_backend_init_best();  // GPU if available, else CPU
+
+// Create graph allocator
+ggml_gallocr_t galloc = ggml_gallocr_new(ggml_backend_get_default_buffer_type(backend));
+
+// Allocate tensor data for the graph
+ggml_gallocr_alloc_graph(galloc, gf);
+
+// Upload input data
+ggml_backend_tensor_set(input, data_ptr, 0, data_bytes);
+
+// Compute
+ggml_backend_graph_compute(backend, gf);
+
+// Read output
+ggml_backend_tensor_get(output, result_ptr, 0, result_bytes);
+
+// Cleanup
+ggml_gallocr_free(galloc);
+ggml_backend_free(backend);</code></pre>
+</section>
+
+<!-- ────────────────────────────────────────────────────── -->
+<!--  BACKENDS OVERVIEW                                    -->
+<!-- ────────────────────────────────────────────────────── -->
+<section id="backends" class="section-anchor">
+  <h2>Backend System</h2>
+  <p>The backend abstraction lets the same graph run on any supported hardware without code changes.</p>
+
+  <div class="diagram">
+    <div class="mermaid">
+graph TD
+    APP["Application"] --> SCHED["ggml_backend_sched\n(multi-device dispatcher)"]
+    SCHED --> CPU_BE["CPU Backend\nggml_backend_cpu_init()"]
+    SCHED --> CUDA_BE["CUDA Backend\nggml_backend_cuda_init(device_id)"]
+    SCHED --> METAL_BE["Metal Backend\nggml_backend_metal_init()"]
+    SCHED --> VK_BE["Vulkan Backend\nggml_backend_vk_init(device_id)"]
+    SCHED --> RPC_BE["RPC Backend\nggml_backend_rpc_init(endpoint)"]
+
+    CPU_BE --> CPU_BUF["CPU Buffer\nsystem RAM"]
+    CUDA_BE --> CUDA_BUF["CUDA Buffer\nGPU VRAM"]
+    METAL_BE --> METAL_BUF["Metal Buffer\nUnified Memory"]
+
+    style APP fill:#58a6ff,color:#000
+    style SCHED fill:#ffa657,color:#000
+    style CPU_BE fill:#3fb950,color:#000
+    style CUDA_BE fill:#3fb950,color:#000
+    style METAL_BE fill:#3fb950,color:#000
+    style VK_BE fill:#3fb950,color:#000
+    style RPC_BE fill:#3fb950,color:#000
+    </div>
+  </div>
+
+  <h3>Backend Initialization</h3>
+  <pre><code class="language-c">// Load all available backend plugins
+ggml_backend_load_all();
+
+// Auto-select best backend (GPU > CPU)
+ggml_backend_t backend = ggml_backend_init_best();
+
+// Initialize by type
+ggml_backend_t cpu    = ggml_backend_init_by_type(GGML_BACKEND_DEVICE_TYPE_CPU, NULL);
+ggml_backend_t gpu    = ggml_backend_init_by_type(GGML_BACKEND_DEVICE_TYPE_GPU, NULL);
+
+// Initialize by name
+ggml_backend_t cuda   = ggml_backend_init_by_name("CUDA0", NULL);
+ggml_backend_t metal  = ggml_backend_init_by_name("Metal", NULL);
+
+// Query backend info
+printf("Backend: %s\n", ggml_backend_name(backend));
+
+// Release
+ggml_backend_free(backend);</code></pre>
+</section>
+
+<!-- ────────────────────────────────────────────────────── -->
+<!--  BACKEND DEVICE TYPES                                 -->
+<!-- ────────────────────────────────────────────────────── -->
+<section id="backend-types" class="section-anchor">
+  <h2>Backend Device Types</h2>
+
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Type</th><th>Description</th><th>Examples</th></tr></thead>
+      <tbody>
+        <tr><td><code>GGML_BACKEND_DEVICE_TYPE_CPU</code></td><td>CPU using system RAM</td><td>ggml-cpu</td></tr>
+        <tr><td><code>GGML_BACKEND_DEVICE_TYPE_GPU</code></td><td>Dedicated GPU with own VRAM</td><td>CUDA, HIP/ROCm</td></tr>
+        <tr><td><code>GGML_BACKEND_DEVICE_TYPE_IGPU</code></td><td>Integrated GPU using host memory</td><td>Vulkan (integrated), Metal</td></tr>
+        <tr><td><code>GGML_BACKEND_DEVICE_TYPE_ACCEL</code></td><td>Accelerator alongside CPU</td><td>BLAS, AMX, OpenCL</td></tr>
+        <tr><td><code>GGML_BACKEND_DEVICE_TYPE_META</code></td><td>Tensor-parallel meta device</td><td>Multi-GPU via meta backend</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>Device Enumeration</h3>
+  <pre><code class="language-c">size_t n_devs = ggml_backend_dev_count();
+for (size_t i = 0; i < n_devs; i++) {
+    ggml_backend_dev_t dev = ggml_backend_dev_get(i);
+
+    struct ggml_backend_dev_props props;
+    ggml_backend_dev_get_props(dev, &props);
+
+    printf("Device %zu: %s (%s)\n", i, props.name, props.description);
+    printf("  Free: %.1f GB / Total: %.1f GB\n",
+           props.memory_free / 1e9, props.memory_total / 1e9);
+}</code></pre>
+</section>
+
+<!-- ────────────────────────────────────────────────────── -->
+<!--  BUFFERS & ALLOCATION                                 -->
+<!-- ────────────────────────────────────────────────────── -->
+<section id="backend-buffers" class="section-anchor">
+  <h2>Buffers &amp; Graph Allocation</h2>
+
+  <h3>Graph Allocator (ggml_gallocr) <span class="badge badge-rec">Recommended</span></h3>
+  <p>
+    <code>ggml_gallocr</code> allocates all tensor data for a computation graph, reusing memory between
+    tensors that don't overlap in lifetime (like a register allocator).
+  </p>
+
+  <pre><code class="language-c">// Create allocator for a specific buffer type
+ggml_gallocr_t galloc = ggml_gallocr_new(
+    ggml_backend_get_default_buffer_type(backend)
+);
+
+// Optional: pre-reserve from a worst-case graph (avoids reallocations)
+ggml_gallocr_reserve(galloc, worst_case_graph);
+
+// Allocate graph (first call, or if topology changed)
+bool ok = ggml_gallocr_alloc_graph(galloc, gf);
+
+// Check allocated size
+size_t buf_size = ggml_gallocr_get_buffer_size(galloc, 0);
+printf("Graph buffer: %.1f MB\n", buf_size / 1e6);
+
+ggml_gallocr_free(galloc);</code></pre>
+
+  <h3>Context Tensor Allocation (weights)</h3>
+  <pre><code class="language-c">// Create context with no_alloc=true, define tensors
+struct ggml_context * weight_ctx = ggml_init({ctx_size, NULL, true});
+struct ggml_tensor * W = ggml_new_tensor_2d(weight_ctx, GGML_TYPE_Q4_K, hidden, n_out);
+
+// Allocate all tensors in context onto a backend buffer
+struct ggml_backend_buffer * wbuf =
+    ggml_backend_alloc_ctx_tensors(weight_ctx, backend);
+
+// Upload weights
+ggml_backend_tensor_set(W, quantized_data, 0, ggml_nbytes(W));</code></pre>
+
+  <h3>Buffer Lifecycle</h3>
+  <pre><code class="language-c">// Direct buffer allocation
+ggml_backend_buffer_t buf = ggml_backend_alloc_buffer(backend, size_bytes);
+
+// Query
+void * base    = ggml_backend_buffer_get_base(buf);
+size_t size    = ggml_backend_buffer_get_size(buf);
+bool   is_host = ggml_backend_buffer_is_host(buf);
+
+// Clear
+ggml_backend_buffer_clear(buf, 0);
+
+// Free
+ggml_backend_buffer_free(buf);</code></pre>
+</section>
+
+<!-- ────────────────────────────────────────────────────── -->
+<!--  SCHEDULER                                            -->
+<!-- ────────────────────────────────────────────────────── -->
+<section id="backend-sched" class="section-anchor">
+  <h2>Backend Scheduler (Multi-Device)</h2>
+  <p>
+    <code>ggml_backend_sched</code> automatically splits a graph across multiple backends.
+    Tensors are placed on the backend that best supports each operation.
+  </p>
+
+  <div class="diagram">
+    <div class="mermaid">
+graph LR
+    subgraph "Graph"
+        T1["Embedding\n(CPU)"] --> T2["Self-Attn\n(GPU)"]
+        T2 --> T3["FFN\n(GPU)"]
+        T3 --> T4["Layer Norm\n(CPU)"]
+    end
+
+    subgraph "Scheduler"
+        SCHED["ggml_backend_sched\nAutomatic tensor placement\n+ data transfers"]
+    end
+
+    T1 & T2 & T3 & T4 --> SCHED
+    SCHED --> CPU_BE["CPU Backend"]
+    SCHED --> GPU_BE["GPU Backend"]
+
+    style SCHED fill:#ffa657,color:#000
+    style GPU_BE fill:#3fb950,color:#000
+    style CPU_BE fill:#58a6ff,color:#000
+    </div>
+  </div>
+
+  <pre><code class="language-c">// Set up two backends: GPU (primary) + CPU (fallback)
+ggml_backend_t backends[2] = { gpu_backend, cpu_backend };
+ggml_backend_sched_t sched = ggml_backend_sched_new(
+    backends,
+    NULL,    // buffer types (NULL = use backend defaults)
+    2,       // number of backends
+    GGML_DEFAULT_GRAPH_SIZE,
+    false,   // parallel (pipeline parallelism)
+    true     // op_offload (let sched decide per-op backend)
+);
+
+// (Optional) override placement for a specific tensor
+ggml_backend_sched_set_tensor_backend(sched, big_matmul, gpu_backend);
+
+// Reset between calls
+ggml_backend_sched_reset(sched);
+
+// Allocate and compute
+ggml_backend_sched_alloc_graph(sched, gf);
+ggml_backend_tensor_set(input, data, 0, nbytes);
+ggml_backend_sched_graph_compute(sched, gf);
+
+ggml_backend_sched_free(sched);</code></pre>
+</section>
+
+<!-- ────────────────────────────────────────────────────── -->
+<!--  EVENTS & SYNC                                        -->
+<!-- ────────────────────────────────────────────────────── -->
+<section id="backend-events" class="section-anchor">
+  <h2>Events &amp; Synchronization</h2>
+
+  <pre><code class="language-c">// Create an event on a device
+ggml_backend_event_t event = ggml_backend_event_new(device);
+
+// Record event after all current backend operations complete
+ggml_backend_event_record(event, backend_src);
+
+// Make backend_dst wait before issuing further work
+ggml_backend_event_wait(backend_dst, event);
+
+// Block the calling thread until event is reached
+ggml_backend_event_synchronize(event);
+
+// Wait for all pending async operations to complete
+ggml_backend_synchronize(backend);
+
+ggml_backend_event_free(event);</code></pre>
+
+  <div class="callout tip">
+    <p><strong>Async Copy Pattern</strong></p>
+    <p>Transfer data between backends (e.g., CPU→GPU) while computing on another stream:</p>
+  </div>
+  <pre><code class="language-c">// Start async copy CPU→GPU
+ggml_backend_tensor_set_async(gpu_backend, gpu_tensor, cpu_data, 0, size);
+
+// Async compute on GPU (after the copy)
+ggml_backend_graph_compute_async(gpu_backend, gf);
+
+// Synchronize when needed
+ggml_backend_synchronize(gpu_backend);</code></pre>
+</section>
+
+<!-- ────────────────────────────────────────────────────── -->
+<!--  OPTIMIZER                                            -->
+<!-- ────────────────────────────────────────────────────── -->
+<section id="optimizer" class="section-anchor">
+  <h2>Optimizer API (<code>ggml-opt.h</code>)</h2>
+  <p>The high-level training API wraps graph building, gradient computation, and parameter updates.</p>
+
+  <h3>ggml_opt_context</h3>
+  <pre><code class="language-c">// Configure optimizer
+struct ggml_opt_params params = ggml_opt_default_params(
+    backend_sched,
+    ctx_compute,
+    inputs, outputs,
+    GGML_OPT_LOSS_TYPE_CROSS_ENTROPY,
+    build_graph_callback,   // function pointer to build the compute graph
+    GGML_OPT_BUILD_TYPE_OPT // build forward + backward + optimizer step
+);
+
+// Set optimizer hyperparameters
+params.opt_period    = 1;         // update every N batches
+params.adamw.alpha   = 1e-3f;    // learning rate
+params.adamw.beta1   = 0.9f;
+params.adamw.beta2   = 0.999f;
+params.adamw.eps     = 1e-8f;
+params.adamw.wd      = 0.1f;     // weight decay
+
+// Create context
+ggml_opt_context_t opt_ctx = ggml_opt_init(params);</code></pre>
+
+  <h3>Training Loop</h3>
+  <pre><code class="language-c">for (int epoch = 0; epoch < n_epochs; epoch++) {
+    ggml_opt_dataset_shuffle(opt_ctx, dataset, -1);  // shuffle all
+
+    for (int64_t ibatch = 0; ibatch < n_batches; ibatch++) {
+        // Get batch
+        ggml_opt_dataset_get_batch(dataset, data_batch, labels_batch, ibatch);
+
+        // Forward + backward + AdamW step
+        ggml_opt_result_t result = ggml_opt_epoch_callback_progress_bar(
+            opt_ctx, dataset,
+            data_batch, labels_batch, ibatch
+        );
+    }
+
+    // Read training metrics
+    double loss;
+    ggml_opt_result_loss(result, &loss, NULL);
+    printf("Epoch %d: loss = %.4f\n", epoch, loss);
+}</code></pre>
+</section>
+
+<!-- ────────────────────────────────────────────────────── -->
+<!--  DATASET                                              -->
+<!-- ────────────────────────────────────────────────────── -->
+<section id="dataset" class="section-anchor">
+  <h2>Datasets</h2>
+  <pre><code class="language-c">// Create dataset: 1000 samples of 784 inputs, 10-class labels
+ggml_opt_dataset_t dataset = ggml_opt_dataset_init(
+    GGML_TYPE_F32,  // data type
+    GGML_TYPE_F32,  // label type
+    784,            // ne_datapoint: elements per sample
+    10,             // ne_label: elements per label
+    1000,           // ndata: total number of samples
+    1               // ndata_shard: shuffle granularity
+);
+
+// Access underlying tensors to fill data
+struct ggml_tensor * data   = ggml_opt_dataset_data(dataset);
+struct ggml_tensor * labels = ggml_opt_dataset_labels(dataset);
+
+// Copy data in (flat layout: [ne_datapoint, ndata])
+ggml_backend_tensor_set(data, my_images, 0, ggml_nbytes(data));
+ggml_backend_tensor_set(labels, my_labels, 0, ggml_nbytes(labels));
+
+// Shuffle
+ggml_opt_dataset_shuffle(opt_ctx, dataset, -1);
+
+// Get batch i
+ggml_opt_dataset_get_batch(dataset, data_batch, labels_batch, ibatch);
+
+ggml_opt_dataset_free(dataset);</code></pre>
+</section>
+
+<!-- ────────────────────────────────────────────────────── -->
+<!--  LOSS                                                 -->
+<!-- ────────────────────────────────────────────────────── -->
+<section id="loss" class="section-anchor">
+  <h2>Loss Functions</h2>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Type</th><th>Description</th><th>Use case</th></tr></thead>
+      <tbody>
+        <tr><td><code>GGML_OPT_LOSS_TYPE_MEAN</code></td><td>Mean of output tensor</td><td>Custom losses</td></tr>
+        <tr><td><code>GGML_OPT_LOSS_TYPE_SUM</code></td><td>Sum of output tensor</td><td>Custom losses</td></tr>
+        <tr><td><code>GGML_OPT_LOSS_TYPE_CROSS_ENTROPY</code></td><td>Categorical cross-entropy</td><td>Classification</td></tr>
+        <tr><td><code>GGML_OPT_LOSS_TYPE_MEAN_SQUARED_ERROR</code></td><td>MSE loss</td><td>Regression</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <pre><code class="language-c">// Manual cross-entropy loss (low-level)
+struct ggml_tensor * loss = ggml_cross_entropy_loss(ctx, logits, labels);
+ggml_set_loss(loss);  // mark as loss tensor
+
+// Build backward through loss
+ggml_build_forward_expand(gf, loss);</code></pre>
+</section>
+
+<hr />
+
+<!-- ────────────────────────────────────────────────────── -->
+<!--  EXAMPLE: SIMPLE CTX                                  -->
+<!-- ────────────────────────────────────────────────────── -->
+<section id="ex-simple-ctx" class="section-anchor">
+  <h2>Example: Matrix Multiply (Context API)</h2>
+  <p>The simplest way to use ggml — all in one context, CPU only.</p>
+  <pre><code class="language-cpp">#include "ggml.h"
+#include "ggml-cpu.h"
+#include &lt;cstdio&gt;
+#include &lt;cstring&gt;
+
+int main() {
+    ggml_time_init();
+
+    // ── Data ────────────────────────────────────────────
+    const int rows_A = 4, cols_A = 2;
+    float A[rows_A * cols_A] = { 2,8, 5,1, 4,2, 8,6 };
+
+    const int rows_B = 3, cols_B = 2;
+    float B[rows_B * cols_B] = { 10,5, 9,9, 5,4 };
+
+    // ── Context sizing ──────────────────────────────────
+    size_t ctx_size = 0;
+    ctx_size += rows_A * cols_A * ggml_type_size(GGML_TYPE_F32);
+    ctx_size += rows_B * cols_B * ggml_type_size(GGML_TYPE_F32);
+    ctx_size += 2 * ggml_tensor_overhead();
+    ctx_size += ggml_graph_overhead();
+    ctx_size += 1024;  // overhead
+
+    struct ggml_init_params params = {
+        .mem_size   = ctx_size,
+        .mem_buffer = NULL,
+        .no_alloc   = false,
+    };
+
+    // ── Init ────────────────────────────────────────────
+    struct ggml_context * ctx = ggml_init(params);
+
+    // ── Tensors ─────────────────────────────────────────
+    // NOTE: ggml is column-major: ne[0]=cols, ne[1]=rows
+    struct ggml_tensor * a = ggml_new_tensor_2d(ctx, GGML_TYPE_F32, cols_A, rows_A);
+    struct ggml_tensor * b = ggml_new_tensor_2d(ctx, GGML_TYPE_F32, cols_B, rows_B);
+    memcpy(a->data, A, ggml_nbytes(a));
+    memcpy(b->data, B, ggml_nbytes(b));
+
+    // ── Graph ───────────────────────────────────────────
+    struct ggml_cgraph * gf = ggml_new_graph(ctx);
+    // result = A * B^T   shape: [rows_A, rows_B]
+    struct ggml_tensor * result = ggml_mul_mat(ctx, a, b);
+    ggml_build_forward_expand(gf, result);
+
+    // ── Compute ─────────────────────────────────────────
+    ggml_graph_compute_with_ctx(ctx, gf, /*n_threads=*/1);
+
+    // ── Results ─────────────────────────────────────────
+    printf("Result [%lld x %lld]:\n", result->ne[1], result->ne[0]);
+    for (int i = 0; i &lt; rows_A; i++) {
+        for (int j = 0; j &lt; rows_B; j++) {
+            printf("%.0f ", *(float*)((char*)result->data + j*result->nb[1] + i*result->nb[0]));
+        }
+        printf("\n");
+    }
+    // Expected:
+    // 60  55  50
+    // 55  54  29
+    // 50  54  28
+    // 110 126 64
+
+    ggml_free(ctx);
+    return 0;
+}</code></pre>
+</section>
+
+<!-- ────────────────────────────────────────────────────── -->
+<!--  EXAMPLE: SIMPLE BACKEND                              -->
+<!-- ────────────────────────────────────────────────────── -->
+<section id="ex-simple-backend" class="section-anchor">
+  <h2>Example: Matrix Multiply (Backend API)</h2>
+  <p>The recommended approach — hardware-agnostic, works on GPU if available.</p>
+  <pre><code class="language-cpp">#include "ggml.h"
+#include "ggml-backend.h"
+#include &lt;cstdio&gt;
+#include &lt;cstring&gt;
+#include &lt;vector&gt;
+
+int main() {
+    // ── Load all backends (CPU, CUDA, Metal, …) ─────────
+    ggml_backend_load_all();
+
+    // ── Select best available backend ───────────────────
+    ggml_backend_t backend     = ggml_backend_init_best();
+    ggml_backend_t cpu_backend = ggml_backend_init_by_type(
+        GGML_BACKEND_DEVICE_TYPE_CPU, nullptr);
+
+    printf("Using backend: %s\n", ggml_backend_name(backend));
+
+    // ── Scheduler (GPU + CPU fallback) ──────────────────
+    ggml_backend_t backends[2] = { backend, cpu_backend };
+    ggml_backend_sched_t sched = ggml_backend_sched_new(
+        backends, nullptr, 2, GGML_DEFAULT_GRAPH_SIZE, false, true);
+
+    // ── Context for graph metadata (no data) ────────────
+    size_t buf_size = ggml_tensor_overhead() * GGML_DEFAULT_GRAPH_SIZE
+                    + ggml_graph_overhead();
+    std::vector&lt;uint8_t&gt; buf(buf_size);
+
+    struct ggml_init_params p = { buf_size, buf.data(), /*no_alloc=*/true };
+    struct ggml_context * ctx = ggml_init(p);
+
+    // ── Define tensors & graph ──────────────────────────
+    struct ggml_tensor * a = ggml_new_tensor_2d(ctx, GGML_TYPE_F32, 2, 4);  // [cols=2, rows=4]
+    struct ggml_tensor * b = ggml_new_tensor_2d(ctx, GGML_TYPE_F32, 2, 3);  // [cols=2, rows=3]
+
+    struct ggml_cgraph * gf = ggml_new_graph(ctx);
+    struct ggml_tensor * result = ggml_mul_mat(ctx, a, b);
+    ggml_build_forward_expand(gf, result);
+
+    // ── Allocate backend buffers ─────────────────────────
+    ggml_backend_sched_alloc_graph(sched, gf);
+
+    // ── Upload data ──────────────────────────────────────
+    float A[] = { 2,8, 5,1, 4,2, 8,6 };
+    float B[] = { 10,5, 9,9, 5,4 };
+    ggml_backend_tensor_set(a, A, 0, sizeof(A));
+    ggml_backend_tensor_set(b, B, 0, sizeof(B));
+
+    // ── Compute ──────────────────────────────────────────
+    ggml_backend_sched_graph_compute(sched, gf);
+
+    // ── Download results ─────────────────────────────────
+    float out[4 * 3];
+    ggml_backend_tensor_get(result, out, 0, sizeof(out));
+
+    printf("Result:\n");
+    for (int i = 0; i &lt; 4; i++) {
+        for (int j = 0; j &lt; 3; j++) printf("%.0f ", out[i*3 + j]);
+        printf("\n");
+    }
+
+    // ── Cleanup ──────────────────────────────────────────
+    ggml_free(ctx);
+    ggml_backend_sched_free(sched);
+    ggml_backend_free(backend);
+    ggml_backend_free(cpu_backend);
+    return 0;
+}</code></pre>
+</section>
+
+<!-- ────────────────────────────────────────────────────── -->
+<!--  EXAMPLE: GPT-2                                        -->
+<!-- ────────────────────────────────────────────────────── -->
+<section id="ex-gpt2" class="section-anchor">
+  <h2>Example: GPT-2 Inference Architecture</h2>
+  <p>The <a href="../examples/gpt-2/">examples/gpt-2/</a> directory implements full GPT-2 inference using ggml.
+  Here is the high-level transformer block structure expressed as ggml operations:</p>
+
+  <div class="diagram">
+    <div class="mermaid">
+graph TD
+    INPUT["Token IDs\n[seq_len]"] -->|"ggml_get_rows"| TOK_EMB["Token Embeddings\n[hidden, seq_len]"]
+    POS["Position IDs"] -->|"ggml_get_rows"| POS_EMB["Position Embeddings\n[hidden, seq_len]"]
+    TOK_EMB --> ADD_EMB["ggml_add\n(tok + pos emb)"]
+    POS_EMB --> ADD_EMB
+
+    ADD_EMB --> LN1["ggml_norm\nLayer Norm 1"]
+    LN1 --> QKVM["ggml_mul_mat\nQKV projection\n[3*hidden, seq]"]
+
+    QKVM --> Q["Q\n[head_dim, n_heads, seq]"]
+    QKVM --> K["K"]
+    QKVM --> V["V"]
+
+    Q --> ROPE["ggml_rope (optional)"]
+    K --> ROPE2["ggml_rope (optional)"]
+
+    ROPE --> ATTN["ggml_flash_attn_ext\nor manual QK^T + softmax + V"]
+    ROPE2 --> ATTN
+    V --> ATTN
+
+    ATTN --> OUT_PROJ["ggml_mul_mat\nOutput Projection"]
+    OUT_PROJ --> RESID1["ggml_add\nResidual 1"]
+    ADD_EMB --> RESID1
+
+    RESID1 --> LN2["ggml_norm\nLayer Norm 2"]
+    LN2 --> FFN_UP["ggml_mul_mat\nFFN Up (4x hidden)"]
+    FFN_UP --> GELU["ggml_gelu"]
+    GELU --> FFN_DOWN["ggml_mul_mat\nFFN Down"]
+    FFN_DOWN --> RESID2["ggml_add\nResidual 2"]
+    RESID1 --> RESID2
+
+    RESID2 -->|"×N layers"| ADD_EMB
+    RESID2 --> FINAL_LN["ggml_norm\nFinal Layer Norm"]
+    FINAL_LN --> LM_HEAD["ggml_mul_mat\nLM Head\n[vocab_size, seq]"]
+    LM_HEAD --> LOGITS["Logits → sample next token"]
+
+    style INPUT fill:#58a6ff,color:#000
+    style LOGITS fill:#3fb950,color:#000
+    style ATTN fill:#d2a8ff,color:#000
+    </div>
+  </div>
+
+  <pre><code class="language-bash"># Build and run GPT-2 117M
+cd build
+../examples/gpt-2/download-ggml-model.sh 117M
+./bin/gpt-2-backend -m models/gpt-2-117M/ggml-model.bin -p "Once upon a time"</code></pre>
+</section>
+
+<!-- ────────────────────────────────────────────────────── -->
+<!--  EXAMPLE: MNIST                                        -->
+<!-- ────────────────────────────────────────────────────── -->
+<section id="ex-mnist" class="section-anchor">
+  <h2>Example: MNIST Training</h2>
+  <p>The <a href="../examples/mnist/">examples/mnist/</a> example demonstrates end-to-end training using the
+  high-level <code>ggml-opt.h</code> API with a small MLP.</p>
+
+  <div class="diagram">
+    <div class="mermaid">
+graph LR
+    IMG["Input\n[784, batch]"] --> FC1["ggml_mul_mat\nFC1: 784→500"]
+    FC1 --> B1["ggml_add bias1"]
+    B1 --> RELU["ggml_relu"]
+    RELU --> FC2["ggml_mul_mat\nFC2: 500→10"]
+    FC2 --> B2["ggml_add bias2"]
+    B2 --> CE["cross_entropy_loss\nwith labels [10, batch]"]
+    CE --> ADAMW["AdamW\nparameter update"]
+
+    style IMG fill:#58a6ff,color:#000
+    style CE fill:#ff7b72,color:#000
+    style ADAMW fill:#3fb950,color:#000
+    </div>
+  </div>
+
+  <pre><code class="language-bash"># Download MNIST data
+cd examples/mnist
+python3 convert-h5-to-ggml.py  # or use provided script
+
+# Train
+./bin/mnist-train-fc
+
+# Evaluate
+./bin/mnist-eval-fc models/mnist/ggml-model.bin</code></pre>
+</section>
+
+<!-- ────────────────────────────────────────────────────── -->
+<!--  GGUF FORMAT                                           -->
+<!-- ────────────────────────────────────────────────────── -->
+<section id="gguf" class="section-anchor">
+  <h2>GGUF File Format</h2>
+  <p>
+    GGUF is a binary container format for storing ML model weights and metadata.
+    It supersedes older GGML format files.
+  </p>
+
+  <div class="diagram">
+    <div class="mermaid">
+graph TD
+    subgraph "GGUF File"
+        MAGIC["Magic: GGUF (4 bytes)"]
+        VERSION["Version (u32)"]
+        N_TENSORS["Tensor count (u64)"]
+        N_KV["KV count (u64)"]
+        KV["Key-Value Metadata\narchitecture, context_length,\nembedding_length, n_heads, …"]
+        TI["Tensor Info array\nname, shape, dtype, offset"]
+        PADDING["Alignment Padding"]
+        DATA["Tensor Data\n(contiguous, aligned)"]
+    end
+
+    MAGIC --> VERSION --> N_TENSORS --> N_KV --> KV --> TI --> PADDING --> DATA
+    </div>
+  </div>
+
+  <h3>Reading a GGUF file</h3>
+  <pre><code class="language-c">#include "gguf.h"
+
+struct gguf_context * gguf_ctx = gguf_init_from_file("model.gguf", params);
+
+// Read metadata
+int arch_key = gguf_find_key(gguf_ctx, "general.architecture");
+const char * arch = gguf_get_val_str(gguf_ctx, arch_key);
+
+int n_tensors = gguf_get_n_tensors(gguf_ctx);
+for (int i = 0; i &lt; n_tensors; i++) {
+    const char * name = gguf_get_tensor_name(gguf_ctx, i);
+    printf("Tensor: %s\n", name);
+}
+
+gguf_free(gguf_ctx);</code></pre>
+
+  <h3>Key-Value Types</h3>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Enum</th><th>C Type</th></tr></thead>
+      <tbody>
+        <tr><td><code>GGUF_TYPE_UINT8/INT8</code></td><td><code>uint8_t / int8_t</code></td></tr>
+        <tr><td><code>GGUF_TYPE_UINT16/INT16</code></td><td><code>uint16_t / int16_t</code></td></tr>
+        <tr><td><code>GGUF_TYPE_UINT32/INT32</code></td><td><code>uint32_t / int32_t</code></td></tr>
+        <tr><td><code>GGUF_TYPE_UINT64/INT64</code></td><td><code>uint64_t / int64_t</code></td></tr>
+        <tr><td><code>GGUF_TYPE_FLOAT32</code></td><td><code>float</code></td></tr>
+        <tr><td><code>GGUF_TYPE_FLOAT64</code></td><td><code>double</code></td></tr>
+        <tr><td><code>GGUF_TYPE_BOOL</code></td><td><code>bool</code></td></tr>
+        <tr><td><code>GGUF_TYPE_STRING</code></td><td><code>gguf_str</code> (length-prefixed)</td></tr>
+        <tr><td><code>GGUF_TYPE_ARRAY</code></td><td>Array of any type</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ────────────────────────────────────────────────────── -->
+<!--  GGUF MODEL LOADING                                   -->
+<!-- ────────────────────────────────────────────────────── -->
+<section id="gguf-load" class="section-anchor">
+  <h2>Loading a GGUF Model into ggml</h2>
+  <p>A complete workflow to load a GGUF file, build a weight tensor map, and prepare for inference.</p>
+
+  <div class="diagram">
+    <div class="mermaid">
+flowchart LR
+    GGUF["model.gguf"] -->|"gguf_init_from_file"| GGUF_CTX["gguf_context\n(metadata + tensor info)"]
+    GGUF_CTX -->|"read KV metadata"| META["arch, n_heads,\nhidden_dim, …"]
+    GGUF_CTX -->|"ggml_init + ggml_gguf_get_tensor"| WEIGHT_CTX["ggml_context\n(tensor structs)"]
+    WEIGHT_CTX -->|"ggml_backend_alloc_ctx_tensors"| BUF["Backend Buffer\n(GPU VRAM or RAM)"]
+    GGUF_CTX -->|"read raw bytes at offset"| BUF
+    BUF --> READY["Ready for inference"]
+    style GGUF fill:#58a6ff,color:#000
+    style READY fill:#3fb950,color:#000
+    </div>
+  </div>
+
+  <pre><code class="language-cpp">#include "ggml.h"
+#include "ggml-backend.h"
+#include "gguf.h"
+#include &lt;fstream&gt;
+#include &lt;unordered_map&gt;
+
+struct Model {
+    struct ggml_context * ctx_meta  = nullptr; // tensor metadata
+    ggml_backend_buffer_t buf_w     = nullptr; // backend weight buffer
+    std::unordered_map&lt;std::string, ggml_tensor*&gt; tensors;
+
+    // Model hyper-parameters read from GGUF metadata
+    int n_vocab, n_embd, n_head, n_layer;
+};
+
+Model load_model(const char * path, ggml_backend_t backend) {
+    Model model;
+
+    // 1. Open GGUF — reads metadata + tensor table, mmap-friendly
+    struct gguf_init_params gparams = {
+        .no_alloc = true,  // don't allocate tensor data yet
+        .ctx      = &model.ctx_meta,
+    };
+    struct gguf_context * gguf_ctx = gguf_init_from_file(path, gparams);
+    if (!gguf_ctx) { fprintf(stderr, "Failed to open %s\n", path); exit(1); }
+
+    // 2. Read hyper-parameters from KV metadata
+    auto kv = [&](const char * key) {
+        return gguf_find_key(gguf_ctx, key);
+    };
+    model.n_vocab  = gguf_get_val_u32(gguf_ctx, kv("llama.vocab_size"));
+    model.n_embd   = gguf_get_val_u32(gguf_ctx, kv("llama.embedding_length"));
+    model.n_head   = gguf_get_val_u32(gguf_ctx, kv("llama.attention.head_count"));
+    model.n_layer  = gguf_get_val_u32(gguf_ctx, kv("llama.block_count"));
+
+    // 3. Allocate backend buffer for all weights
+    model.buf_w = ggml_backend_alloc_ctx_tensors(model.ctx_meta, backend);
+
+    // 4. Upload weight data from file to backend buffer
+    std::ifstream fin(path, std::ios::binary);
+    size_t data_offset = gguf_get_data_offset(gguf_ctx);
+    int n_tensors = gguf_get_n_tensors(gguf_ctx);
+
+    for (int i = 0; i &lt; n_tensors; i++) {
+        const char * name   = gguf_get_tensor_name(gguf_ctx, i);
+        size_t       offset = gguf_get_tensor_offset(gguf_ctx, i);
+        ggml_tensor * t     = ggml_get_tensor(model.ctx_meta, name);
+
+        // Seek to tensor data in file and upload
+        fin.seekg(data_offset + offset);
+        std::vector&lt;char&gt; tmp(ggml_nbytes(t));
+        fin.read(tmp.data(), tmp.size());
+        ggml_backend_tensor_set(t, tmp.data(), 0, tmp.size());
+
+        model.tensors[name] = t;
+    }
+
+    gguf_free(gguf_ctx);
+    return model;
+}
+
+// Usage:
+// auto model = load_model("llama.gguf", gpu_backend);
+// ggml_tensor * wq = model.tensors["blk.0.attn_q.weight"];
+</code></pre>
+
+  <div class="callout tip">
+    <p><strong>Memory-mapped loading</strong></p>
+    <p>For large models, memory-map the file and set <code>tensor->data</code> directly to the mapped offset.
+    This avoids copying multi-GB files and lets the OS manage paging. llama.cpp uses this approach via
+    <code>llama_mmap</code>.</p>
+  </div>
+</section>
+
+<!-- ────────────────────────────────────────────────────── -->
+<!--  PRODUCTION PATTERNS                                  -->
+<!-- ────────────────────────────────────────────────────── -->
+<section id="prod-patterns" class="section-anchor">
+  <h2>Production Patterns</h2>
+  <p>Key design decisions and patterns required for reliable, efficient production deployments.</p>
+
+  <div class="callout warn">
+    <p><strong>Thread Safety</strong></p>
+    <p><code>ggml_context</code> is <strong>NOT thread-safe</strong>. Do not share a context across threads.
+    Each inference thread needs its own context (or use a pool). Backend objects (<code>ggml_backend_t</code>)
+    are also single-stream — for concurrent requests, create one backend per thread.</p>
+  </div>
+
+  <h3>Static Graph Pattern (Recommended for Inference)</h3>
+  <p>Build the graph <strong>once</strong> at startup, then reset inputs and recompute on each request.  
+  This avoids all allocation overhead at request time.</p>
+
+  <pre><code class="language-cpp">// ── STARTUP ─────────────────────────────────────────────
+struct InferenceEngine {
+    ggml_backend_t          backend;
+    ggml_backend_sched_t    sched;
+    ggml_gallocr_t          galloc;
+    std::vector&lt;uint8_t&gt;    graph_buf;   // metadata arena
+
+    // Input/output handles — set once, reused every call
+    ggml_tensor * input_tokens = nullptr;
+    ggml_tensor * logits       = nullptr;
+
+    void init(int max_batch, int max_seq) {
+        ggml_backend_load_all();
+        backend = ggml_backend_init_best();
+
+        // Build graph with max capacity
+        auto * gf = build_graph(max_batch, max_seq);
+
+        // Allocate memory for worst-case graph (never reallocated after this)
+        galloc = ggml_gallocr_new(ggml_backend_get_default_buffer_type(backend));
+        ggml_gallocr_reserve(galloc, gf);  // pre-size the pool
+        printf("Compute buffer: %.1f MB\n",
+               ggml_gallocr_get_buffer_size(galloc, 0) / 1e6);
+    }
+
+    // ── Per-request (zero allocations) ──────────────────
+    void infer(const int32_t * tokens, int n_tokens) {
+        auto * gf = build_graph(1, n_tokens);          // reuses graph_buf memory
+        ggml_gallocr_alloc_graph(galloc, gf);          // fast: topology unchanged
+
+        // Upload inputs
+        ggml_backend_tensor_set(input_tokens, tokens, 0, n_tokens * sizeof(int32_t));
+
+        ggml_backend_sched_graph_compute(sched, gf);
+
+        // Read output logits
+        float out[vocab_size];
+        ggml_backend_tensor_get(logits, out, 0, sizeof(out));
+    }
+};
+</code></pre>
+</section>
+
+<!-- ────────────────────────────────────────────────────── -->
+<!--  KV CACHE                                             -->
+<!-- ────────────────────────────────────────────────────── -->
+<section id="kv-cache" class="section-anchor">
+  <h2>KV Cache for LLM Inference</h2>
+  <p>
+    Autoregressive LLM inference recomputes K and V for every new token without a cache.
+    A <strong>KV cache</strong> stores past K and V tensors, allowing incremental decoding.
+  </p>
+
+  <div class="diagram">
+    <div class="mermaid">
+sequenceDiagram
+    participant App
+    participant Graph
+    participant KV as KV Cache Buffer
+
+    App->>Graph: prompt tokens (n_tokens)
+    Graph->>KV: write K,V for positions 0..n_tokens-1
+
+    loop Per new token
+        App->>Graph: single new token + n_past
+        Graph->>KV: read K,V[0..n_past] via ggml_view
+        Graph->>KV: write K,V[n_past]
+        Graph-->>App: logits → sample token
+    end
+    </div>
+  </div>
+
+  <pre><code class="language-cpp">// Allocate persistent KV cache tensors
+// These live in a separate backend buffer outside the compute graph allocator
+ggml_context * ctx_kv = ggml_init({kv_ctx_size, NULL, true});
+
+ggml_tensor * k_cache = ggml_new_tensor_3d(ctx_kv, GGML_TYPE_F16,
+                            head_dim, n_kv_heads, max_ctx_len * n_layers);
+ggml_tensor * v_cache = ggml_new_tensor_3d(ctx_kv, GGML_TYPE_F16,
+                            max_ctx_len, n_kv_heads, head_dim * n_layers);
+ggml_backend_buffer_t kv_buf = ggml_backend_alloc_ctx_tensors(ctx_kv, backend);
+
+// During graph construction for position n_past:
+// 1. Get a view into the KV cache for past keys
+ggml_tensor * k_past = ggml_view_3d(ctx,
+    k_cache,
+    head_dim, n_kv_heads, n_past,      // shape of past KV
+    k_cache->nb[1], k_cache->nb[2],    // strides from cache
+    layer * max_ctx_len * kv_elem_size // byte offset to this layer
+);
+
+// 2. Concatenate with current K
+ggml_tensor * k_cur = /* ... project Q from current token ... */;
+ggml_tensor * k_all = ggml_concat(ctx, k_past, k_cur, /*dim=*/2);
+
+// 3. Write new K/V back to cache via copy node
+ggml_tensor * k_write_view = ggml_view_3d(ctx, k_cache, /* position n_past */ ...);
+ggml_build_forward_expand(gf, ggml_cpy(ctx, k_cur, k_write_view));
+</code></pre>
+
+  <div class="callout info">
+    <p><strong>GQA (Grouped-Query Attention)</strong></p>
+    <p>Modern models like LLaMA-3 use Grouped Query Attention where <code>n_kv_heads &lt; n_heads</code>.
+    The KV cache is sized for <code>n_kv_heads</code>, and Q heads are replicated via
+    <code>ggml_repeat</code> before the attention dot product.</p>
+  </div>
+</section>
+
+<!-- ────────────────────────────────────────────────────── -->
+<!--  GRAPH REUSE                                          -->
+<!-- ────────────────────────────────────────────────────── -->
+<section id="graph-reuse" class="section-anchor">
+  <h2>Graph Reuse &amp; Context Reset</h2>
+  <p>
+    For production inference, the recommended pattern is to <strong>rebuild the graph metadata cheaply
+    by resetting a fixed-size context arena</strong>, while keeping the backend data buffers allocated.
+  </p>
+
+  <pre><code class="language-cpp">// One-time setup
+std::vector&lt;uint8_t&gt; ctx_buf(ggml_tensor_overhead() * 256 + ggml_graph_overhead());
+struct ggml_init_params p = { ctx_buf.size(), ctx_buf.data(), /*no_alloc=*/true };
+
+// Per inference call:
+struct ggml_context * ctx = ggml_init(p);   // O(1) — just resets a pointer
+struct ggml_cgraph  * gf  = build_graph(ctx, model, n_past, n_tokens);
+
+// gallocr re-uses existing buffers if graph topology hasn't changed
+bool reallocated = !ggml_gallocr_alloc_graph(galloc, gf);
+if (reallocated) {
+    fprintf(stderr, "Warning: graph topology changed, buffers reallocated\n");
+}
+
+ggml_backend_tensor_set(...);
+ggml_backend_graph_compute(backend, gf);
+
+ggml_free(ctx);  // O(1) — just resets the arena pointer
+</code></pre>
+
+  <div class="callout tip">
+    <p><strong>gallocr topology detection</strong></p>
+    <p><code>ggml_gallocr_alloc_graph</code> detects if the graph shape changed by comparing a hash of
+    the node list. If unchanged (same <code>n_past</code>, same batch), it skips reallocation entirely — just
+    updating tensor data pointers. This makes steady-state inference essentially allocation-free.</p>
+  </div>
+</section>
+
+<!-- ────────────────────────────────────────────────────── -->
+<!--  CUSTOM OPERATIONS                                    -->
+<!-- ────────────────────────────────────────────────────── -->
+<section id="custom-ops" class="section-anchor">
+  <h2>Custom Operations</h2>
+  <p>When the built-in operations don't cover your need, ggml provides two mechanisms for custom ops.</p>
+
+  <h3>ggml_map_custom — Lightweight Custom Kernels</h3>
+  <pre><code class="language-c">// Custom function signature
+void my_kernel(struct ggml_tensor * dst,
+               const struct ggml_tensor * src0, // a
+               int ith, int nth,                // thread index, total threads
+               void * userdata) {
+    // ith = current thread, nth = total threads
+    // split work: process rows [ith, ith+nth, ith+2*nth, ...]
+    const int64_t nr = ggml_nrows(src0);
+    for (int64_t r = ith; r &lt; nr; r += nth) {
+        float * d = (float*)((char*)dst->data  + r * dst->nb[1]);
+        float * s = (float*)((char*)src0->data + r * src0->nb[1]);
+        for (int64_t c = 0; c &lt; src0->ne[0]; c++) {
+            d[c] = s[c] * s[c];  // element-wise square
+        }
+    }
+}
+
+// Insert into graph:
+struct ggml_tensor * result = ggml_map_custom1(
+    ctx,
+    input,          // source tensor
+    my_kernel,      // callback
+    GGML_N_TASKS_DEFAULT,  // -1 = use backend thread count
+    NULL            // userdata
+);
+ggml_build_forward_expand(gf, result);
+</code></pre>
+
+  <h3>ggml_custom — Full Custom Op (with shape control)</h3>
+  <pre><code class="language-c">// Full control: arbitrary output shape and multiple inputs
+void custom_op_kernel(struct ggml_tensor * dst,
+                      const struct ggml_tensor * const * args, int n_args,
+                      int ith, int nth, void * userdata) {
+    // Use any of args[0..n_args-1]
+    const float scale = *(const float *)userdata;
+    /* ... custom computation ... */
+}
+
+float scale_param = 2.0f;
+struct ggml_tensor * inputs[2] = { a, b };
+struct ggml_tensor * out = ggml_custom_4d(
+    ctx,
+    GGML_TYPE_F32,         // output type
+    out_ne0, out_ne1, 1, 1,// output shape
+    inputs, 2,             // inputs + count
+    custom_op_kernel,      // kernel
+    GGML_N_TASKS_DEFAULT,  // parallelism
+    &scale_param           // userdata (must outlive graph execution)
+);
+</code></pre>
+
+  <div class="callout warn">
+    <p><strong>Backend compatibility</strong></p>
+    <p>Custom ops defined with <code>ggml_map_custom</code> run on the <strong>CPU only</strong>.
+    If the scheduler places the op on a GPU backend, it will fall back to CPU automatically.
+    For GPU-native custom kernels, you must implement a backend extension.</p>
+  </div>
+</section>
+
+<!-- ────────────────────────────────────────────────────── -->
+<!--  THREAD MANAGEMENT                                    -->
+<!-- ────────────────────────────────────────────────────── -->
+<section id="thread-management" class="section-anchor">
+  <h2>Thread Management</h2>
+
+  <h3>Custom Thread Pool</h3>
+  <pre><code class="language-c">#include "ggml-cpu.h"
+
+// Create a persistent thread pool (reuse across calls)
+struct ggml_threadpool_params tparams = ggml_threadpool_params_default(n_threads);
+tparams.cpumask   = ...;  // optional CPU affinity mask
+tparams.prio      = 0;    // nice priority
+tparams.poll      = 50;   // spin-wait % (0=sleep, 100=always spin)
+
+struct ggml_threadpool * pool = ggml_threadpool_new(&tparams);
+
+// Use the thread pool for CPU graph compute
+struct ggml_cplan plan = ggml_graph_plan(gf, n_threads, pool);
+std::vector&lt;uint8_t&gt; work(plan.work_size);
+plan.work_data = work.data();
+ggml_graph_compute(gf, &plan);
+
+// Pause the pool when idle (saves CPU)
+ggml_threadpool_pause(pool);
+// Resume just before compute
+ggml_threadpool_resume(pool);
+
+ggml_threadpool_free(pool);
+</code></pre>
+
+  <h3>NUMA Optimization</h3>
+  <pre><code class="language-c">// Call once at startup on multi-socket NUMA servers
+// ISOLATE: pin all ggml threads to one NUMA node
+ggml_numa_init(GGML_NUMA_STRATEGY_ISOLATE);
+
+// DISTRIBUTE: spread threads across NUMA nodes
+ggml_numa_init(GGML_NUMA_STRATEGY_DISTRIBUTE);
+
+// Check if NUMA is active
+if (ggml_is_numa()) {
+    printf("NUMA detected — strategy applied\n");
+}
+</code></pre>
+
+  <h3>Optimal Thread Count</h3>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Scenario</th><th>Recommendation</th></tr></thead>
+      <tbody>
+        <tr><td>CPU inference, single request</td><td><code>nproc/2</code> to <code>nproc</code> (physical cores)</td></tr>
+        <tr><td>CPU inference, concurrent requests</td><td><code>1–2</code> threads/request + request batching</td></tr>
+        <tr><td>GPU inference</td><td>CPU backend fallback: 4–8 threads</td></tr>
+        <tr><td>CPU training</td><td>All physical cores, NUMA-isolated</td></tr>
+        <tr><td>Short sequences (&lt;32 tokens)</td><td>1–4 threads (parallelism overhead too high)</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ────────────────────────────────────────────────────── -->
+<!--  ERROR HANDLING                                       -->
+<!-- ────────────────────────────────────────────────────── -->
+<section id="error-handling" class="section-anchor">
+  <h2>Error Handling</h2>
+
+  <h3>ggml_status</h3>
+  <pre><code class="language-c">enum ggml_status {
+    GGML_STATUS_ALLOC_FAILED = -2,  // memory allocation failure
+    GGML_STATUS_FAILED       = -1,  // generic failure
+    GGML_STATUS_SUCCESS      =  0,  // success
+    GGML_STATUS_ABORTED      =  1,  // aborted by callback
+};
+
+// Always check return values in production
+enum ggml_status st = ggml_backend_graph_compute(backend, gf);
+if (st != GGML_STATUS_SUCCESS) {
+    fprintf(stderr, "Compute failed: %s\n", ggml_status_to_string(st));
+    // handle error...
+}
+
+// Graph allocator
+if (!ggml_gallocr_alloc_graph(galloc, gf)) {
+    fprintf(stderr, "Out of memory\n");
+}
+
+// Scheduler
+st = ggml_backend_sched_graph_compute(sched, gf);
+switch (st) {
+    case GGML_STATUS_SUCCESS: break;
+    case GGML_STATUS_ALLOC_FAILED:
+        // Reduce batch size and retry
+        break;
+    default:
+        abort();
+}
+</code></pre>
+
+  <h3>Abort Callback</h3>
+  <pre><code class="language-c">// Interrupt long-running computation (e.g. user cancellation)
+bool user_cancelled = false;
+
+bool abort_check(void * data) {
+    return *(bool *)data;  // return true to abort
+}
+
+struct ggml_cplan plan = ggml_graph_plan(gf, n_threads, NULL);
+plan.abort_callback      = abort_check;
+plan.abort_callback_data = &user_cancelled;
+
+// In another thread:
+user_cancelled = true;  // triggers abort during next graph compute
+</code></pre>
+
+  <h3>Custom Log Handler</h3>
+  <pre><code class="language-c">void my_log(ggml_log_level level, const char * text, void * userdata) {
+    if (level >= GGML_LOG_LEVEL_WARN) {
+        fprintf(stderr, "[ggml %s] %s", ggml_log_level_name(level), text);
+    }
+    // Suppress INFO/DEBUG in production
+}
+
+ggml_log_set(my_log, NULL);  // call before ggml_init
+</code></pre>
+</section>
+
+<!-- ────────────────────────────────────────────────────── -->
+<!--  PERFORMANCE GUIDE                                    -->
+<!-- ────────────────────────────────────────────────────── -->
+<section id="perf-guide" class="section-anchor">
+  <h2>Performance Guide</h2>
+
+  <div class="diagram">
+    <div class="mermaid">
+flowchart TD
+    START["Deploy ggml model"] --> GPU{"GPU available?"}
+    GPU -->|Yes| PICK_GPU["Use CUDA/Metal/Vulkan backend"]
+    GPU -->|No| PICK_CPU["Use CPU backend"]
+
+    PICK_GPU --> VRAM{"Fits in VRAM?"}
+    VRAM -->|Yes| Q_FULL["Use Q4_K_M or Q5_K_M"]
+    VRAM -->|No| SPLIT["CPU+GPU split via Scheduler\nor reduce context length"]
+
+    PICK_CPU --> CORES{"Core count?"}
+    CORES -->|"≥8"| MULTITHREAD["n_threads = n_physical_cores"]
+    CORES -->|"&lt;8"| SINGLETHREAD["n_threads = 2–4"]
+
+    MULTITHREAD --> QUANTCPU["Q4_K_M: best throughput"]
+    SINGLETHREAD --> QUANTCPU
+
+    Q_FULL --> FLASH["Enable Flash Attention"]
+    QUANTCPU --> BLAS["Consider BLAS backend\nfor prompt processing"]
+
+    style START fill:#58a6ff,color:#000
+    style Q_FULL fill:#3fb950,color:#000
+    style FLASH fill:#3fb950,color:#000
+    </div>
+  </div>
+
+  <h3>Key Performance Levers</h3>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Lever</th><th>Impact</th><th>Notes</th></tr></thead>
+      <tbody>
+        <tr><td>GPU backend</td><td>10–100×</td><td>Single most important choice</td></tr>
+        <tr><td>Flash Attention</td><td>2–4× (long ctx)</td><td>Fused QK^T·softmax·V, lower memory</td></tr>
+        <tr><td>Quantization format</td><td>2–8× memory, 1.5–4× throughput</td><td>Q4_K_M is usually optimal</td></tr>
+        <tr><td>Batch size</td><td>Up to linear scaling</td><td>Saturates GPU compute, amortizes overhead</td></tr>
+        <tr><td>KV cache</td><td>Eliminates quadratic decode cost</td><td>Essential for autoregressive generation</td></tr>
+        <tr><td>Thread pool (CPU)</td><td>Near-linear scaling to ~8–16 threads</td><td>Diminishing returns beyond physical cores</td></tr>
+        <tr><td>NUMA pinning</td><td>10–30% on multi-socket servers</td><td><code>ggml_numa_init(ISOLATE)</code></td></tr>
+        <tr><td>BLAS fallback</td><td>2–3× CPU matmul</td><td>OpenBLAS or MKL for prompt phase</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ────────────────────────────────────────────────────── -->
+<!--  QUANTIZATION SELECTION                               -->
+<!-- ────────────────────────────────────────────────────── -->
+<section id="quant-selection" class="section-anchor">
+  <h2>Quantization Format Selection</h2>
+
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Format</th><th>Size/param</th><th>Quality</th><th>Best for</th></tr></thead>
+      <tbody>
+        <tr><td><code>F16</code></td><td>2.0 B</td><td>Reference</td><td>Training, when quality is critical</td></tr>
+        <tr><td><code>BF16</code></td><td>2.0 B</td><td>≈F16</td><td>Modern GPU training (wider dynamic range)</td></tr>
+        <tr><td><code>Q8_0</code></td><td>1.0 B</td><td>Excellent</td><td>Speed-quality sweet spot on modern CPUs</td></tr>
+        <tr><td><code>Q6_K</code></td><td>0.75 B</td><td>Very good</td><td>Near-lossless, moderate memory</td></tr>
+        <tr><td><strong><code>Q5_K_M</code></strong></td><td>0.69 B</td><td>Good</td><td><strong>Recommended default</strong> for high quality</td></tr>
+        <tr><td><strong><code>Q4_K_M</code></strong></td><td>0.56 B</td><td>Good</td><td><strong>Recommended default</strong> — best size/quality balance</td></tr>
+        <tr><td><code>Q4_K_S</code></td><td>0.50 B</td><td>Acceptable</td><td>Tight VRAM budgets</td></tr>
+        <tr><td><code>Q3_K_M</code></td><td>0.44 B</td><td>Acceptable</td><td>Very constrained devices</td></tr>
+        <tr><td><code>Q2_K</code></td><td>0.31 B</td><td>Degraded</td><td>Extreme size constraints only</td></tr>
+        <tr><td><code>IQ4_XS</code></td><td>0.50 B</td><td>Better than Q4_K</td><td>When imatrix is available</td></tr>
+        <tr><td><code>IQ2_XS</code></td><td>0.28 B</td><td>Better than Q2_K</td><td>Extreme compression + imatrix</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="callout info">
+    <p><strong>K-quant suffix: _S / _M / _L</strong></p>
+    <p><code>_S</code> (small), <code>_M</code> (medium), <code>_L</code> (large) refer to how many layers use a
+    higher-bit quantization format for embeddings and attention tensors. <code>_M</code> is the best general choice.
+    <code>Q4_K_M</code> uses Q6_K for half of the attention.wv and feed_forward.w2 tensors.</p>
+  </div>
+</section>
+
+<!-- ────────────────────────────────────────────────────── -->
+<!--  CPU FEATURES                                         -->
+<!-- ────────────────────────────────────────────────────── -->
+<section id="cpu-features" class="section-anchor">
+  <h2>CPU Feature Detection</h2>
+  <p>ggml auto-selects SIMD kernels at runtime. You can query which are active:</p>
+
+  <pre><code class="language-c">#include "ggml-cpu.h"
+
+void print_cpu_capabilities() {
+    // x86
+    printf("AVX2:       %s\n", ggml_cpu_has_avx2()        ? "yes" : "no");
+    printf("AVX-512:    %s\n", ggml_cpu_has_avx512()      ? "yes" : "no");
+    printf("AVX-VNNI:   %s\n", ggml_cpu_has_avx_vnni()    ? "yes" : "no");
+    printf("AMX INT8:   %s\n", ggml_cpu_has_amx_int8()    ? "yes" : "no"); // Intel Sapphire Rapids+
+    printf("F16C:       %s\n", ggml_cpu_has_f16c()        ? "yes" : "no");
+
+    // ARM
+    printf("NEON:       %s\n", ggml_cpu_has_neon()        ? "yes" : "no");
+    printf("SVE:        %s\n", ggml_cpu_has_sve()         ? "yes" : "no"); // ARM Scalable Vector Extension
+    printf("Dotprod:    %s\n", ggml_cpu_has_dotprod()     ? "yes" : "no"); // ARMv8.4-A
+    printf("MatMulInt8: %s\n", ggml_cpu_has_matmul_int8() ? "yes" : "no"); // ARMv9 SME
+}
+</code></pre>
+
+  <div class="callout note">
+    <p><strong>Why this matters for quantization</strong></p>
+    <p>Q4_K and Q8_0 kernels use AVX2/NEON dot-product instructions for 3–8× faster inference
+    than scalar fallbacks. AMX INT8 (Intel 4th Gen Xeon+) and ARM SME provide additional acceleration
+    for matrix multiplications. Always build with <code>-march=native</code> or check these flags to confirm
+    the right kernels are selected.</p>
+  </div>
+</section>
+
+<!-- ────────────────────────────────────────────────────── -->
+<!--  DEBUGGING & PROFILING                                -->
+<!-- ────────────────────────────────────────────────────── -->
+<section id="debugging" class="section-anchor">
+  <h2>Debugging &amp; Profiling</h2>
+
+  <h3>Graph Visualization</h3>
+  <pre><code class="language-c">// Print graph node list to stdout
+ggml_graph_print(gf);
+
+// Export to Graphviz DOT — visualize with: dot -Tsvg graph.dot -o graph.svg
+ggml_graph_dump_dot(gf, NULL, "forward.dot");
+
+// Include gradients graph
+ggml_graph_dump_dot(gb, gf, "backward.dot");
+</code></pre>
+
+  <h3>Timing Utilities</h3>
+  <pre><code class="language-c">#include "ggml.h"
+
+ggml_time_init();  // call once at program start
+
+int64_t t0 = ggml_time_us();
+ggml_backend_graph_compute(backend, gf);
+ggml_backend_synchronize(backend);          // wait for async GPU work
+int64_t t1 = ggml_time_us();
+
+printf("Compute: %.2f ms\n", (t1 - t0) / 1000.0);
+</code></pre>
+
+  <h3>Memory Profiling</h3>
+  <pre><code class="language-c">// Context metadata usage
+printf("Context used: %zu / %zu bytes\n",
+       ggml_used_mem(ctx), ctx_size);
+
+// Backend compute buffer
+printf("Compute buffer: %.1f MB\n",
+       ggml_gallocr_get_buffer_size(galloc, 0) / 1e6);
+
+// Weight buffer
+printf("Weights: %.1f MB\n",
+       ggml_backend_buffer_get_size(weight_buf) / 1e6);
+
+// Per-tensor
+for (int i = 0; i &lt; ggml_graph_n_nodes(gf); i++) {
+    ggml_tensor * n = ggml_graph_node(gf, i);
+    printf("  %-40s %6.2f MB  type=%s\n",
+           ggml_get_name(n),
+           ggml_nbytes(n) / 1e6,
+           ggml_type_name(n->type));
+}
+</code></pre>
+
+  <h3>Tensor Value Inspection</h3>
+  <pre><code class="language-c">// For CPU tensors, read directly
+float v = ggml_get_f32_1d(tensor, flat_index);
+
+// For GPU tensors, copy to CPU first
+std::vector&lt;float&gt; cpu_data(ggml_nelements(tensor));
+ggml_backend_tensor_get(tensor, cpu_data.data(), 0, ggml_nbytes(tensor));
+
+// Check for NaN/Inf
+for (size_t i = 0; i &lt; cpu_data.size(); i++) {
+    if (!std::isfinite(cpu_data[i])) {
+        printf("NaN/Inf at index %zu in %s\n", i, ggml_get_name(tensor));
+    }
+}
+</code></pre>
+</section>
+
+<!-- ────────────────────────────────────────────────────── -->
+<!--  COMMON PITFALLS                                      -->
+<!-- ────────────────────────────────────────────────────── -->
+<section id="pitfalls" class="section-anchor">
+  <h2>Common Pitfalls</h2>
+
+  <div class="callout warn">
+    <p><strong>Pitfall 1 — Column-major convention</strong></p>
+    <p>ggml stores matrices with <code>ne[0]</code> as the number of <em>columns</em> (innermost dimension).
+    <code>ggml_new_tensor_2d(ctx, F32, cols, rows)</code>. Swapping these causes silent shape errors
+    in <code>ggml_mul_mat</code>.</p>
+  </div>
+
+  <div class="callout warn">
+    <p><strong>Pitfall 2 — Context too small</strong></p>
+    <p>The context only stores tensor <em>metadata</em>, not data. But it still needs space for each struct.
+    A common error is forgetting to account for intermediate (non-leaf) operation nodes:
+    every <code>ggml_add</code>, <code>ggml_mul_mat</code>, etc. creates a node in the context arena.</p>
+  </div>
+
+  <div class="callout warn">
+    <p><strong>Pitfall 3 — Forgetting <code>no_alloc = true</code></strong></p>
+    <p>When using a backend allocator (<code>ggml_gallocr</code>), always create the context with
+    <code>no_alloc = true</code>. Otherwise ggml allocates tensor data inside the context arena,
+    wasting memory and causing double-allocation.</p>
+  </div>
+
+  <div class="callout warn">
+    <p><strong>Pitfall 4 — Missing <code>ggml_build_forward_expand</code></strong></p>
+    <p>Just calling <code>ggml_mul_mat(ctx, A, B)</code> does NOT register the operation in the graph.
+    You must call <code>ggml_build_forward_expand(gf, result)</code> to include it (and all its
+    transitive dependencies).</p>
+  </div>
+
+  <div class="callout warn">
+    <p><strong>Pitfall 5 — In-place ops on shared tensors</strong></p>
+    <p>In-place operations (<code>ggml_add_inplace</code>, <code>ggml_scale_inplace</code>) modify the
+    source tensor's data in place. Do not use them if the tensor is used by other graph nodes —
+    this causes subtle data corruption. Use the non-inplace variants when in doubt.</p>
+  </div>
+
+  <div class="callout warn">
+    <p><strong>Pitfall 6 — Permuted tensors and contiguity</strong></p>
+    <p><code>ggml_permute</code> and <code>ggml_transpose</code> return non-contiguous views.
+    Some operations (like another <code>ggml_mul_mat</code> with certain backends) require contiguous
+    input. Insert <code>ggml_cont(ctx, t)</code> after a permute if you encounter shape assertion errors.</p>
+  </div>
+
+  <div class="callout warn">
+    <p><strong>Pitfall 7 — Dangling userdata pointers</strong></p>
+    <p>The <code>userdata</code> pointer passed to <code>ggml_map_custom</code> and
+    <code>ggml_custom_4d</code> is captured by reference. It must remain valid until
+    <code>ggml_backend_graph_compute</code> completes.</p>
+  </div>
+
+  <pre><code class="language-c">// Quick diagnosis checklist:
+// 1. Print tensor shapes before mul_mat
+printf("A: [%lld, %lld]  B: [%lld, %lld]\n",
+       A->ne[0], A->ne[1], B->ne[0], B->ne[1]);
+// For ggml_mul_mat(ctx, A, B): A->ne[0] must equal B->ne[0]  (shared K dim)
+
+// 2. Check contiguity
+if (!ggml_is_contiguous(t)) {
+    t = ggml_cont(ctx, t);
+}
+
+// 3. Verify graph node count makes sense
+printf("%d nodes in graph\n", ggml_graph_n_nodes(gf));
+</code></pre>
+</section>
+
+<!-- ────────────────────────────────────────────────────── -->
+<!--  CMAKE INTEGRATION                                    -->
+<!-- ────────────────────────────────────────────────────── -->
+<section id="cmake-integration" class="section-anchor">
+  <h2>CMake Integration</h2>
+  <p>Use ggml as a dependency in your own CMake project.</p>
+
+  <h3>Option A — FetchContent (easiest)</h3>
+  <pre><code class="language-cmake">cmake_minimum_required(VERSION 3.14)
+project(my_project)
+
+include(FetchContent)
+FetchContent_Declare(
+    ggml
+    GIT_REPOSITORY https://github.com/ggml-org/ggml.git
+    GIT_TAG        master
+)
+# Optional: configure ggml before fetching
+set(GGML_CUDA ON CACHE BOOL "Enable CUDA backend" FORCE)
+set(GGML_METAL OFF CACHE BOOL "" FORCE)
+
+FetchContent_MakeAvailable(ggml)
+
+add_executable(my_app main.cpp)
+target_link_libraries(my_app PRIVATE ggml ggml-cpu)
+# Add more if needed: ggml-cuda, ggml-vulkan, ggml-metal
+</code></pre>
+
+  <h3>Option B — add_subdirectory</h3>
+  <pre><code class="language-cmake">add_subdirectory(third_party/ggml)
+add_executable(my_app main.cpp)
+target_link_libraries(my_app PRIVATE ggml ggml-cpu)
+</code></pre>
+
+  <h3>Option C — find_package (installed)</h3>
+  <pre><code class="language-bash"># Install ggml
+cmake -B build -DCMAKE_INSTALL_PREFIX=/usr/local
+cmake --build build --target install
+</code></pre>
+  <pre><code class="language-cmake"># In your project:
+find_package(ggml REQUIRED)
+target_link_libraries(my_app PRIVATE ggml::ggml)
+</code></pre>
+
+  <h3>Required Headers Per Feature</h3>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Header</th><th>Link target</th><th>Provides</th></tr></thead>
+      <tbody>
+        <tr><td><code>ggml.h</code></td><td><code>ggml</code></td><td>Core tensors, graph, types</td></tr>
+        <tr><td><code>ggml-cpu.h</code></td><td><code>ggml-cpu</code></td><td>CPU compute, threadpool, NUMA</td></tr>
+        <tr><td><code>ggml-backend.h</code></td><td><code>ggml</code></td><td>Backend abstraction, scheduler</td></tr>
+        <tr><td><code>ggml-alloc.h</code></td><td><code>ggml</code></td><td>Graph allocator</td></tr>
+        <tr><td><code>ggml-opt.h</code></td><td><code>ggml</code></td><td>High-level training API</td></tr>
+        <tr><td><code>gguf.h</code></td><td><code>ggml</code></td><td>GGUF file reading/writing</td></tr>
+        <tr><td><code>ggml-cuda.h</code></td><td><code>ggml-cuda</code></td><td>CUDA-specific helpers</td></tr>
+        <tr><td><code>ggml-metal.h</code></td><td><code>ggml-metal</code></td><td>Metal-specific helpers</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+</main><!-- /#main -->
+
+<!-- ═══════════════════════ SCRIPTS ═══════════════════════ -->
+<script>
+  // Highlight.js
+  document.addEventListener('DOMContentLoaded', () => {
+    hljs.highlightAll();
+  });
+
+  // Mermaid
+  mermaid.initialize({
+    startOnLoad: true,
+    theme: 'dark',
+    themeVariables: {
+      background: '#161b22',
+      mainBkg: '#21262d',
+      nodeBorder: '#30363d',
+      clusterBkg: '#161b22',
+      titleColor: '#e6edf3',
+      edgeLabelBackground: '#161b22',
+      lineColor: '#58a6ff',
+    }
+  });
+
+  // Active nav link on scroll
+  const sections = document.querySelectorAll('.section-anchor');
+  const navLinks = document.querySelectorAll('.nav-link');
+
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        const id = e.target.id;
+        navLinks.forEach(l => {
+          l.classList.toggle('active', l.getAttribute('href') === '#' + id);
+        });
+      }
+    });
+  }, { rootMargin: '-20% 0px -70% 0px' });
+
+  sections.forEach(s => observer.observe(s));
+
+  // Search filter
+  document.getElementById('search-input').addEventListener('input', function () {
+    const q = this.value.toLowerCase();
+    navLinks.forEach(link => {
+      const match = link.textContent.toLowerCase().includes(q);
+      link.style.display = q === '' || match ? '' : 'none';
+    });
+    document.querySelectorAll('.nav-section-title').forEach(title => {
+      const section = title.closest('.nav-section');
+      const hasVisible = [...section.querySelectorAll('.nav-link')]
+        .some(l => l.style.display !== 'none');
+      section.style.display = hasVisible ? '' : 'none';
+    });
+  });
+</script>
+</body>
+</html>
